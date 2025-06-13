@@ -1,0 +1,711 @@
+<!DOCTYPE html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Cơ Sở Dữ Liệu Loài - Vietnam Wildlife</title>
+    <link rel="stylesheet" href="/css/styles.css" />
+    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet" />
+    <script
+      src="https://kit.fontawesome.com/a076d05399.js"
+      crossorigin="anonymous"
+    ></script>
+    <style>
+      /* Cố định màu thanh nav */
+      nav {
+        background-color: #2e7d32 !important;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 10px 20px;
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        z-index: 1000;
+      }
+
+      /* Kiểu cho nút Giới Thiệu */
+      .intro-toggle {
+        display: block;
+        text-align: center;
+        padding: 12px 20px;
+        background: linear-gradient(135deg, #4caf50, #2e7d32);
+        color: #fff;
+        font-size: 1.1rem;
+        font-weight: 600;
+        margin: 50px auto 40px; /* Điều chỉnh margin-top để tránh chồng lên nav cố định */
+        max-width: 220px;
+        border-radius: 30px;
+        cursor: pointer;
+        box-shadow: 0 4px 10px rgba(0, 0, 0, 0.15);
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+      }
+      .intro-toggle:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 15px rgba(0, 0, 0, 0.2);
+      }
+
+      /* Kiểu cho phần giới thiệu */
+      .intro-section {
+        display: none;
+        background: linear-gradient(180deg, #e8f5e9, #ffffff);
+        padding: 40px 20px;
+        max-width: 100%;
+        margin: 0 auto;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        animation: slideDown 0.5s ease;
+      }
+      .intro-content {
+        display: flex;
+        flex-direction: row;
+        gap: 30px;
+        max-width: 1200px;
+        margin: 0 auto;
+        align-items: center;
+      }
+      .intro-content img {
+        width: 50%;
+        max-height: 400px;
+        object-fit: cover;
+        border-radius: 15px;
+        box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+        transition: transform 0.3s ease;
+      }
+      .intro-content img:hover {
+        transform: scale(1.02);
+      }
+      .intro-text {
+        width: 50%;
+        font-family: "Roboto", sans-serif;
+      }
+      .intro-text h2 {
+        color: #2e7d32;
+        font-size: 2rem;
+        margin-bottom: 20px;
+        font-weight: 700;
+      }
+      .intro-text p {
+        font-size: 1.1rem;
+        line-height: 1.8;
+        color: #333;
+        margin-bottom: 15px;
+      }
+      .intro-text strong {
+        color: #4caf50;
+      }
+      @keyframes slideDown {
+        from {
+          opacity: 0;
+          transform: translateY(-30px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      /* Tăng kích thước và làm nổi bật ô tìm kiếm */
+      #search-bar {
+        width: 60%;
+        max-width: 600px;
+        margin: 20px auto;
+        padding: 15px 20px;
+        font-size: 1.2rem;
+        border: 2px solid #2e7d32;
+        border-radius: 25px;
+        background-color: #ffffff;
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        transition: all 0.3s ease;
+      }
+      #search-bar:focus {
+        outline: none;
+        border-color: #4caf50;
+        box-shadow: 0 6px 12px rgba(0, 0, 0, 0.2);
+        transform: scale(1.02);
+      }
+
+      /* Bố cục chính */
+      .main-content {
+        margin-left: 250px;
+        padding: 20px;
+        padding-top: 25 px; /* Để tránh chồng lên nav cố định */
+      }
+
+      /* Kiểu cho sidebar lọc */
+      .filter-sidebar {
+        position: absolute; /* Sử dụng absolute để định vị bên trái */
+        top: 75px; /* Bắt đầu dưới nav */
+        left: 0;
+        width: 250px;
+        background-color: #f5f5f5;
+        border-right: 1px solid #ddd;
+        padding: 20px;
+        overflow-y: auto;
+        min-height: calc(
+          100vh - 80px
+        ); /* Chiều cao tối thiểu từ dưới nav đến footer */
+        z-index: 999;
+      }
+      .filter-sidebar h3 {
+        font-size: 1.5rem;
+        color: #2e7d32;
+        margin-bottom: 20px;
+        text-align: center;
+      }
+      .filter-list {
+        list-style: none;
+        padding: 0;
+      }
+      .filter-item {
+        padding: 15px;
+        font-size: 1.1rem;
+        color: #333;
+        cursor: pointer;
+        border-radius: 5px;
+        margin-bottom: 10px;
+        text-align: left;
+        transition: background-color 0.3s ease, color 0.3s ease;
+      }
+      .filter-item:hover {
+        background-color: #4caf50;
+        color: #fff;
+      }
+      .filter-item.active {
+        background-color: #2e7d32;
+        color: #fff;
+        font-weight: 600;
+      }
+
+      /* Bố cục thẻ loài */
+      .wildlife-container {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 24px;
+        max-width: 1200px;
+        margin: 0 auto;
+        overflow: visible;
+      }
+
+      /* Kiểu thẻ loài */
+      .animal-tile {
+        background-color: #fff;
+        border-radius: 10px;
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        overflow: hidden;
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+        cursor: pointer;
+      }
+      .animal-tile:hover {
+        transform: translateY(-10px) scale(1.05);
+        box-shadow: 0 8px 16px rgba(0, 0, 0, 0.2);
+      }
+      .animal-tile img {
+        width: 100%;
+        height: 300px;
+        object-fit: cover;
+        object-fit: fill;
+      }
+      .animal-tile h3 {
+        margin: 10px;
+        font-size: 1.2rem;
+        color: #2e7d32;
+      }
+      .animal-tile p {
+        margin: 5px 10px;
+        font-size: 0.9rem;
+      }
+
+      /* Kiểu cho modal */
+      .modal {
+        display: none;
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background-color: rgba(0, 0, 0, 0.5);
+        z-index: 1000;
+        justify-content: center;
+        align-items: center;
+      }
+      .modal-content {
+        background-color: #fff;
+        border-radius: 10px;
+        max-width: 600px;
+        width: 90%;
+        padding: 20px;
+        position: relative;
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+        animation: fadeIn 0.3s ease;
+      }
+      .modal-content img {
+        width: 100%;
+        max-height: 350px;
+        object-fit: cover;
+        border-radius: 10px;
+        margin-bottom: 15px;
+        object-fit: fill;
+      }
+      .modal-content h2 {
+        color: #2e7d32;
+        font-size: 1.8rem;
+        margin-bottom: 15px;
+      }
+      .modal-content p {
+        font-size: 1.1rem;
+        margin: 10px 0;
+      }
+      .close-btn {
+        position: absolute;
+        top: 10px;
+        right: 15px;
+        font-size: 1.5rem;
+        cursor: pointer;
+        color: #333;
+      }
+      .close-btn:hover {
+        color: #2e7d32;
+      }
+      @keyframes fadeIn {
+        from {
+          opacity: 0;
+          transform: scale(0.9);
+        }
+        to {
+          opacity: 1;
+          transform: scale(1);
+        }
+      }
+
+      /* Kiểu cho footer */
+      footer {
+        width: 100%;
+        background-color: #2e7d32;
+        color: #fff;
+        padding: 20px 0;
+        clear: both; /* Đảm bảo footer nằm dưới cùng */
+        margin-top: 0; /* Loại bỏ margin-top để footer tiếp xúc trực tiếp với nội dung */
+      }
+      .footer-container {
+        max-width: 1200px;
+        margin: 0 auto;
+        display: flex;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        padding: 0 20px;
+      }
+      .footer-col {
+        flex: 1;
+        min-width: 200px;
+        margin-bottom: 20px;
+      }
+      .footer-col h4 {
+        font-size: 1.5rem;
+        margin-bottom: 15px;
+      }
+      .footer-col p,
+      .footer-col a {
+        font-size: 1rem;
+        color: #fff;
+        text-decoration: none;
+      }
+      .social-icons a {
+        color: #fff;
+        margin-right: 10px;
+        font-size: 1.2rem;
+      }
+      .social-icons a:hover {
+        color: #4caf50;
+      }
+
+      /* Responsive */
+      @media (max-width: 768px) {
+        .filter-sidebar {
+          width: 100%;
+          height: auto;
+          position: static;
+          border-right: none;
+          border-bottom: 1px solid #ddd;
+          margin-top: 60px; /* Điều chỉnh để tránh chồng nav */
+        }
+        .main-content {
+          margin-left: 0;
+          padding-top: 20px;
+        }
+        .filter-list {
+          display: flex;
+          flex-wrap: wrap;
+          gap: 10px;
+          justify-content: center;
+        }
+        .filter-item {
+          flex: 1;
+          min-width: 100px;
+          text-align: center;
+        }
+        .wildlife-container {
+          grid-template-columns: repeat(2, 1fr);
+        }
+        .intro-content {
+          flex-direction: column;
+        }
+        .intro-content img,
+        .intro-text {
+          width: 100%;
+        }
+        .intro-content img {
+          max-height: 250px;
+        }
+        .intro-text h2 {
+          font-size: 1.8rem;
+        }
+        .footer-container {
+          flex-direction: column;
+          text-align: center;
+        }
+      }
+      @media (max-width: 480px) {
+        .wildlife-container {
+          grid-template-columns: 1fr;
+        }
+        .intro-toggle {
+          font-size: 1rem;
+          max-width: 180px;
+        }
+        .intro-text h2 {
+          font-size: 1.5rem;
+        }
+        .intro-text p {
+          font-size: 1rem;
+        }
+        .filter-item {
+          min-width: 80px;
+          font-size: 1rem;
+          padding: 8px;
+        }
+        .footer-col {
+          min-width: 100%;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <!-- Thanh điều hướng -->
+    <nav>
+      <a href="/homePage" class="logo">
+        <span>VIETNAM</span>
+        <span>WILDLIFE</span>
+      </a>
+      <div class="nav-links">
+        <ul id="nav-links-list">
+          <li><a href="/homePage">Trang Chủ</a></li>
+          <li><a href="/homePage#map-section">Bản Đồ</a></li>
+          <li><a href="/homePage#identifier-section">Nhận Diện Loài</a></li>
+          <li><a href="/wildData">Cơ Sở Dữ Liệu</a></li>
+          <li><a href="/homePage#report-section">Báo Cáo</a></li>
+          <li><a href="/homePage#hotline-section">Tra Cứu</a></li>
+          <li id="forum-link" style="display: none">
+            <a href="/forum">Diễn đàn</a>
+          </li>
+          <li id="admin-approve-link" style="display: none">
+            <a href="/admin/approve-posts">Duyệt bài</a>
+          </li>
+          <li id="auth-link"><a href="/login">Đăng Nhập</a></li>
+        </ul>
+      </div>
+      <button class="menu-toggle">
+        <span class="bar"></span>
+        <span class="bar"></span>
+        <span class="bar"></span>
+      </button>
+    </nav>
+    <br /><br /><br />
+
+    <!-- Sidebar lọc -->
+    <div class="filter-sidebar">
+      <h3>Lọc theo loại</h3>
+      <ul class="filter-list">
+        <li class="filter-item active" data-type="all">Tất Cả</li>
+        <li class="filter-item" data-type="bird">Chim</li>
+        <li class="filter-item" data-type="mammal">Thú</li>
+        <li class="filter-item" data-type="reptile">Bò Sát</li>
+        <li class="filter-item" data-type="amphibian">Lưỡng Cư</li>
+        <li class="filter-item" data-type="fish">Cá</li>
+      </ul>
+    </div>
+
+    <!-- Nội dung chính -->
+    <div class="main-content">
+      <!-- Nút Giới Thiệu -->
+      <div class="intro-toggle" id="intro-toggle">Tiêu Chuẩn Đánh Giá</div>
+
+      <!-- Phần giới thiệu -->
+      <section class="intro-section" id="intro-section">
+        <div class="intro-content">
+          <img src="/images/nguyCap.png" alt="Bảo tồn động vật hoang dã" />
+          <div class="intro-text">
+            <h2>Quy Trình Đánh Giá Loài</h2>
+            <p>
+              Đánh giá cho cấp khu vực hoặc cấp quốc gia được thực hiện theo quy
+              trình ba bước:
+            </p>
+            <p>
+              <strong>Bước 1:</strong> Xác định loài và quần thể ở khu vực nào
+              sẽ được đánh giá.
+            </p>
+            <p>
+              <strong>Bước 2:</strong> Đánh giá quần thể ở cấp quốc gia theo
+              “Tiêu chuẩn đánh giá và Tiêu chí phân hạng Danh lục Đỏ IUCN (IUCN
+              2001, 2012)” và phân hạng sơ bộ.
+            </p>
+            <p>
+              <strong>Bước 3:</strong> Xem xét ảnh hưởng của các quần thể ở khu
+              vực lân cận để quyết định nâng hoặc hạ hạng đánh giá.
+            </p>
+            <p>
+              Kết quả phân hạng cuối cùng phản ánh đúng nguy cơ tuyệt chủng của
+              loài trong lãnh thổ quốc gia, đảm bảo tính đến sự tương tác với
+              các quần thể bên ngoài.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Phần cơ sở dữ liệu loài -->
+      <section id="database-section" style="margin-top: 50px">
+        <h2 style="margin-bottom: 20px">Cơ Sở Dữ Liệu Đa Dạng Sinh Học</h2>
+        <input
+          type="text"
+          id="search-bar"
+          placeholder="Tìm kiếm theo tên loài hoặc tên khoa học..."
+        />
+        <div class="wildlife-container" id="wildlife-container"></div>
+      </section>
+    </div>
+
+    <!-- Modal -->
+    <div class="modal" id="species-modal">
+      <div class="modal-content">
+        <span class="close-btn">×</span>
+        <img id="modal-image" src="" alt="" />
+        <h2 id="modal-commonName"></h2>
+        <p id="modal-scientificName"></p>
+        <p id="modal-iucnStatus"></p>
+        <p id="modal-provinces"></p>
+        <p id="modal-threats"></p>
+        <p id="modal-conservation"></p>
+        <p id="modal-behavior"></p>
+        <p id="modal-habitat"></p>
+        <p id="modal-role"></p>
+      </div>
+    </div>
+
+    <!-- Footer -->
+    <footer id="footer-section">
+      <div class="footer-container">
+        <div class="footer-col logo-col">
+          <h1>VIETNAM</h1>
+          <h3 style="color: var(--accent-yellow)">WILDLIFE</h3>
+          <p>Chung tay bảo tồn động vật quý hiếm</p>
+        </div>
+        <div class="footer-col link-col">
+          <h4>Liên kết</h4>
+          <ul>
+            <li><a href="#">Trang Chủ</a></li>
+            <li><a href="#map-section">Bản Đồ</a></li>
+            <li><a href="#identifier-section">Nhận Diện Loài</a></li>
+            <li><a href="#database-section">Cơ Sở Dữ Liệu</a></li>
+            <li><a href="#report-section">Báo Cáo</a></li>
+            <li><a href="#hotline-section">Tra Cứu</a></li>
+          </ul>
+        </div>
+        <div class="footer-col mission-col">
+          <h4>Theo dõi chúng tôi</h4>
+          <div class="social-icons">
+            <a href="#"><i class="fab fa-google"></i></a>
+            <a href="#"><i class="fab fa-facebook-f"></i></a>
+            <a href="#"><i class="fab fa-linkedin-in"></i></a>
+          </div>
+        </div>
+        <div class="footer-col contact-col">
+          <h4>Liên hệ chúng tôi</h4>
+          <p>Email: info@vku.udn.vn</p>
+          <p>Phone: 0365 667 768</p>
+          <p>Địa chỉ: Trần Đại Nghĩa, Ngũ Hành Sơn, Đà Nẵng</p>
+        </div>
+      </div>
+    </footer>
+
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/particles.js@2.0.0/particles.min.js"></script>
+    <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+    <script src="/js/auth.js"></script>
+    <script>
+      // Khởi tạo AOS
+      AOS.init({
+        duration: 800,
+        easing: "ease-in-out",
+        once: true,
+      });
+
+      // Toggle phần giới thiệu
+      const introToggle = document.getElementById("intro-toggle");
+      const introSection = document.getElementById("intro-section");
+      introToggle.addEventListener("click", () => {
+        introSection.style.display =
+          introSection.style.display === "block" ? "none" : "block";
+      });
+
+      // Hàm renderWildlifeContainer hiển thị danh sách loài
+      function renderWildlifeContainer(
+        speciesData,
+        searchTerm = "",
+        filterType = "all"
+      ) {
+        const container = document.getElementById("wildlife-container");
+        container.innerHTML = "";
+        const filteredSpecies = speciesData.filter(
+          (species) =>
+            (filterType === "all" || species.type === filterType) &&
+            (species.commonName
+              .toLowerCase()
+              .includes(searchTerm.toLowerCase()) ||
+              species.scientificName
+                .toLowerCase()
+                .includes(searchTerm.toLowerCase()))
+        );
+
+        filteredSpecies.forEach((species, index) => {
+          const tile = document.createElement("div");
+          tile.className = "animal-tile";
+          tile.setAttribute("data-aos", "fade-up");
+          tile.setAttribute("data-aos-delay", (index * 100).toString());
+          tile.innerHTML = `
+        <img src="${species.image || "/images/default.png"}" alt="${
+            species.commonName
+          }" class="animal-image">
+        <h3>${species.commonName}</h3>
+      `;
+          container.appendChild(tile);
+
+          // Thêm sự kiện nhấp vào ảnh để mở modal
+          const img = tile.querySelector(".animal-image");
+          img.addEventListener("click", () => {
+            const modal = document.getElementById("species-modal");
+            document.getElementById("modal-image").src =
+              species.image || "/images/default.png";
+            document.getElementById("modal-image").alt = species.commonName;
+            document.getElementById("modal-commonName").textContent =
+              species.commonName;
+            document.getElementById(
+              "modal-scientificName"
+            ).innerHTML = `<strong>Tên Khoa Học:</strong> ${
+              species.scientificName || "N/A"
+            }`;
+            document.getElementById(
+              "modal-iucnStatus"
+            ).innerHTML = `<strong>Tình trạng:</strong> ${
+              species.iucnStatus || "N/A"
+            }`;
+            document.getElementById(
+              "modal-provinces"
+            ).innerHTML = `<strong>Tỉnh:</strong> ${
+              species.provinces || "N/A"
+            }`;
+            document.getElementById(
+              "modal-threats"
+            ).innerHTML = `<strong>Mối đe doạ:</strong> ${
+              species.threats || "N/A"
+            }`;
+            document.getElementById(
+              "modal-conservation"
+            ).innerHTML = `<strong>Bảo tồn:</strong> ${
+              species.conservation || "N/A"
+            }`;
+            document.getElementById(
+              "modal-behavior"
+            ).innerHTML = `<strong>Tập Tính:</strong> ${
+              species.behavior || "N/A"
+            }`;
+            document.getElementById(
+              "modal-habitat"
+            ).innerHTML = `<strong>Môi trường sống:</strong> ${
+              species.habitat || "N/A"
+            }`;
+            document.getElementById(
+              "modal-role"
+            ).innerHTML = `<strong>Vai Trò Sinh Thái:</strong> ${
+              species.role || "N/A"
+            }`;
+            modal.style.display = "flex";
+          });
+        });
+
+        // Đóng modal khi nhấp vào nút đóng hoặc bên ngoài modal
+        const modal = document.getElementById("species-modal");
+        const closeBtn = document.querySelector(".close-btn");
+        closeBtn.addEventListener("click", () => {
+          modal.style.display = "none";
+        });
+        modal.addEventListener("click", (e) => {
+          if (e.target === modal) {
+            modal.style.display = "none";
+          }
+        });
+      }
+
+      // Lấy dữ liệu từ API và render khi tải trang
+      let speciesData = [];
+      document.addEventListener("DOMContentLoaded", async () => {
+        try {
+          const response = await fetch("/api/species");
+          if (!response.ok) {
+            throw new Error("Không thể lấy dữ liệu từ API");
+          }
+          speciesData = await response.json();
+          console.log("Species Data:", speciesData); // Kiểm tra dữ liệu API
+          renderWildlifeContainer(speciesData);
+
+          // Thêm sự kiện cho các mục lọc
+          const filterItems = document.querySelectorAll(".filter-item");
+          filterItems.forEach((item) => {
+            item.addEventListener("click", () => {
+              // Xóa lớp active từ tất cả các mục
+              filterItems.forEach((i) => i.classList.remove("active"));
+              // Thêm lớp active cho mục được nhấp
+              item.classList.add("active");
+              // Lấy loại được chọn và render lại danh sách
+              const filterType = item.getAttribute("data-type");
+              const searchTerm = document.getElementById("search-bar").value;
+              renderWildlifeContainer(speciesData, searchTerm, filterType);
+            });
+          });
+        } catch (error) {
+          console.error("Lỗi khi lấy dữ liệu:", error);
+          const container = document.getElementById("wildlife-container");
+          container.innerHTML = "<p>Đã xảy ra lỗi khi tải dữ liệu loài.</p>";
+        }
+      });
+
+      // Xử lý tìm kiếm
+      document
+        .getElementById("search-bar")
+        .addEventListener("input", function (e) {
+          const filterType =
+            document
+              .querySelector(".filter-item.active")
+              ?.getAttribute("data-type") || "all";
+          renderWildlifeContainer(speciesData, e.target.value, filterType);
+        });
+
+      // Toggle menu responsive
+      const menuToggle = document.querySelector(".menu-toggle");
+      const navLinks = document.querySelector(".nav-links");
+      menuToggle.addEventListener("click", () => {
+        menuToggle.classList.toggle("active");
+        navLinks.classList.toggle("active");
+      });
+    </script>
+  </body>
+</html>

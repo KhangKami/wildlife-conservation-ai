@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Chi Tiết Tin Tức - Vietnam Wildlife</title>
+    <link rel="stylesheet" href="/css/styles.css" />
+    <style>
+      nav {
+        position: fixed;
+        top: 0;
+        width: 100%;
+        z-index: 1000;
+        transition: background-color 0.3s ease;
+        background-color: var(--primary-green);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 1rem 2rem;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+      }
+
+      nav .logo {
+        display: flex;
+        flex-direction: column;
+        font-size: 1.5rem;
+        font-weight: bold;
+        color: var(--white);
+        text-decoration: none;
+        line-height: 1.2;
+      }
+
+      nav .logo span:first-child {
+        font-size: 1.5rem;
+      }
+
+      nav .logo span:last-child {
+        font-size: 1rem;
+        color: var(
+          --accent-yellow
+        ); /* Tinh chỉnh màu cho WILDLIFE để nổi bật */
+      }
+
+      nav .nav-links {
+        display: flex;
+        align-items: center;
+      }
+
+      nav .nav-links ul {
+        display: flex;
+        list-style: none;
+        margin: 0;
+        padding: 0;
+      }
+
+      nav .nav-links ul li {
+        margin-left: 1rem;
+      }
+
+      nav .nav-links ul li a {
+        color: var(--white);
+        text-decoration: none;
+        font-size: 1rem;
+        transition: color 0.3s;
+      }
+
+      nav .nav-links ul li a:hover {
+        color: var(--accent-yellow);
+      }
+
+      nav .menu-toggle {
+        display: none;
+        font-size: 1.5rem;
+        color: var(--white);
+        background: none;
+        border: none;
+        cursor: pointer;
+      }
+
+      nav .menu-toggle .bar {
+        display: block;
+        width: 25px;
+        height: 3px;
+        background-color: var(--white);
+        margin: 5px 0;
+        transition: all 0.3s ease;
+      }
+
+      /* Responsive */
+      @media (max-width: 768px) {
+        nav .nav-links {
+          display: none;
+          position: absolute;
+          top: 60px;
+          right: 2rem;
+          background-color: var(--primary-green);
+          padding: 1rem;
+          border-radius: 4px;
+          box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+          width: 200px; /* Đảm bảo chiều rộng phù hợp cho menu dọc */
+        }
+
+        nav .nav-links.active {
+          display: flex;
+          flex-direction: column;
+          align-items: flex-start; /* Căn trái các mục */
+        }
+
+        nav .nav-links ul {
+          flex-direction: column;
+          width: 100%;
+        }
+
+        nav .nav-links ul li {
+          margin: 0.5rem 0;
+          width: 100%; /* Mỗi mục chiếm toàn bộ chiều rộng */
+          text-align: left; /* Căn trái nội dung */
+        }
+
+        nav .nav-links ul li a {
+          display: block;
+          padding: 0.5rem 0; /* Thêm padding để dễ nhấn */
+        }
+
+        nav .menu-toggle {
+          display: block;
+        }
+
+        nav .menu-toggle.active .bar:nth-child(2) {
+          opacity: 0;
+        }
+
+        nav .menu-toggle.active .bar:nth-child(1) {
+          transform: rotate(45deg) translate(5px, 5px);
+        }
+
+        nav .menu-toggle.active .bar:nth-child(3) {
+          transform: rotate(-45deg) translate(5px, -5px);
+        }
+      }
+      /* tintuc */
+      #news-detail-section {
+        padding: 4rem 2rem;
+        max-width: 1000px;
+        margin: 0 auto;
+
+        border-radius: 12px;
+        box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15);
+        position: relative;
+      }
+
+      #news-detail-section::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 100px;
+        height: 4px;
+
+        border-radius: 2px;
+      }
+
+      #news-detail-section h2 {
+        font-size: 2.8rem;
+        color: var(--primary-green);
+        margin-bottom: 1rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        text-align: center;
+      }
+
+      .news-meta {
+        font-size: 1rem;
+        color: var(--earth-brown);
+        margin-bottom: 2rem;
+        font-style: italic;
+        text-align: center;
+      }
+
+      .news-image {
+        width: 100%;
+        height: 450px;
+        object-fit: cover;
+        border-radius: 12px;
+        margin-bottom: 2rem;
+        border: 3px solid var(--accent-yellow);
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+      }
+
+      .news-body {
+        font-size: 1.15rem;
+        color: var(--earth-brown);
+        line-height: 1.9;
+      }
+
+      .news-body p {
+        margin-bottom: 1.5rem;
+        text-align: justify;
+      }
+
+      .news-body strong {
+        color: var(--primary-green);
+        font-weight: 700;
+      }
+
+      .back-link {
+        display: inline-block;
+        margin-top: 2.5rem;
+        color: var(--primary-green);
+        text-decoration: none;
+        font-weight: bold;
+        font-size: 1.1rem;
+        padding: 0.5rem 1rem;
+        border: 2px solid var(--primary-green);
+        border-radius: 8px;
+        transition: all 0.3s ease;
+      }
+
+      .back-link:hover {
+        color: var(--accent-yellow);
+        border-color: var(--accent-yellow);
+        background: rgba(255, 208, 0, 0.1);
+      }
+
+      @media (max-width: 768px) {
+        #news-detail-section {
+          padding: 2rem 1rem;
+        }
+
+        #news-detail-section h2 {
+          font-size: 2rem;
+        }
+
+        .news-meta {
+          font-size: 0.9rem;
+        }
+
+        .news-image {
+          height: 300px;
+        }
+
+        .news-body {
+          font-size: 1rem;
+        }
+
+        .back-link {
+          font-size: 1rem;
+          padding: 0.4rem 0.8rem;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <nav>
+      <a href="/homePage" class="logo">
+        <span>VIETNAM</span>
+        <span>WILDLIFE</span>
+      </a>
+      <div class="nav-links">
+        <ul>
+          <li><a href="/homePage">Trang Chủ</a></li>
+          <li><a href="/homePage#map-section">Bản Đồ</a></li>
+          <li><a href="/homePage#identifier-section">Nhận Diện Loài</a></li>
+          <li><a href="/wildData">Cơ Sở Dữ Liệu</a></li>
+          <li><a href="/homePage#report-section">Báo Cáo</a></li>
+          <li><a href="/homePage#hotline-section">Tra Cứu</a></li>
+          <li><a href="/login">Đăng Nhập</a></li>
+        </ul>
+      </div>
+      <button class="menu-toggle">
+        <span class="bar"></span>
+        <span class="bar"></span>
+        <span class="bar"></span>
+      </button>
+    </nav>
+    <br />
+
+    <section id="news-detail-section">
+      <h2>
+        Tiếp nhận, cứu hộ nhiều cá thể động vật hoang dã nguy cấp, quý hiếm
+      </h2>
+      <p class="news-meta">
+        Ngày 24/4, Trung tâm Cứu hộ, bảo tồn và phát triển sinh vật Vườn quốc
+        gia Phong Nha-Kẻ Bàng, tỉnh Quảng Bình cho biết, vừa phối hợp với lực
+        lượng kiểm lâm tiếp nhận để cứu hộ nhiều cá thể động vật hoang dã nguy
+        cấp, quý hiểm từ người dân tự nguyện giao nộp.
+      </p>
+      <img
+        src="/images/tinTuc5.webp"
+        class="news-image"
+        alt="Wildlife Protection"
+      />
+      <div class="news-body">
+        <p>
+          Cụ thể, Trung tâm phối hợp với Hạt Kiểm lâm huyện Quảng Trạch tiếp
+          nhận một cá thể cu li nhỏ do anh Hoàng Ánh Quyền, trú tại xã Tiến Hóa,
+          huyện Tuyên Hóa tự nguyện giao nộp; tiếp nhận hai cá thể động vật
+          hoang dã gồm tê tê Java và khỉ đuôi lợn từ Hạt Kiểm lâm huyện Tuyên
+          Hóa.
+        </p>
+
+        <p>
+          Các bác sĩ thú y của Trung tâm cho biết, tại thời điểm tiếp nhận, cá
+          thể tê tê Java bị thương nặng và sức khỏe rất yếu; cá thể khỉ đuôi lợn
+          bị thương và suy giảm tập tính hoang dã. Sau khi tiếp nhận, Trung tâm
+          Cứu hộ, bảo tồn và phát triển sinh vật Vườn quốc gia Phong Nha-Kẻ Bàng
+          thực hiện việc chăm sóc, nuôi dưỡng và huấn luyện phục hồi tập tính
+          hoang dã trước khi thả về môi trường tự nhiên.
+        </p>
+
+        <p>
+          Cu li nhỏ và tê tê Java là động vật nguy cấp, quý, hiếm thuộc Nhóm IB
+          (các loài đang bị đe dọa tuyệt chủng nghiêm cấm khai thác, sử dụng vì
+          mục đích thương mại) còn khỉ đuôi lợn là loài động vật nguy cấp, quý,
+          hiếm thuộc Nhóm IIB (các loài hạn chế khai thác, sử dụng vì mục đích
+          thương mại) quy định tại Nghị định số 84/2021/NĐ-CP về quản lý thực
+          vật rừng, động vật rừng nguy cấp, quý, hiếm và thực thi Công ước về
+          buôn bán quốc tế các loài động vật, thực vật hoang dã nguy cấp.
+        </p>
+
+        <a
+          href="https://nhandan.vn/tiep-nhan-cuu-ho-nhieu-ca-the-dong-vat-hoang-da-nguy-cap-quy-hiem-post875001.html"
+          target="_blank"
+          >Nguồn</a
+        >
+      </div>
+      <a href="/homePage#news-section" class="back-link"
+        >Quay lại danh sách tin tức</a
+      >
+    </section>
+
+    <script>
+      const menuToggle = document.querySelector(".menu-toggle");
+      const navLinks = document.querySelector(".nav-links");
+
+      menuToggle.addEventListener("click", () => {
+        menuToggle.classList.toggle("active");
+        navLinks.classList.toggle("active");
+      });
+    </script>
+  </body>
+</html>

@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Chi Tiết Tin Tức - Vietnam Wildlife</title>
+    <link rel="stylesheet" href="/css/styles.css" />
+    <style>
+      nav {
+        position: fixed;
+        top: 0;
+        width: 100%;
+        z-index: 1000;
+        transition: background-color 0.3s ease;
+        background-color: var(--primary-green);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 1rem 2rem;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+      }
+
+      nav .logo {
+        display: flex;
+        flex-direction: column;
+        font-size: 1.5rem;
+        font-weight: bold;
+        color: var(--white);
+        text-decoration: none;
+        line-height: 1.2;
+      }
+
+      nav .logo span:first-child {
+        font-size: 1.5rem;
+      }
+
+      nav .logo span:last-child {
+        font-size: 1rem;
+        color: var(
+          --accent-yellow
+        ); /* Tinh chỉnh màu cho WILDLIFE để nổi bật */
+      }
+
+      nav .nav-links {
+        display: flex;
+        align-items: center;
+      }
+
+      nav .nav-links ul {
+        display: flex;
+        list-style: none;
+        margin: 0;
+        padding: 0;
+      }
+
+      nav .nav-links ul li {
+        margin-left: 1rem;
+      }
+
+      nav .nav-links ul li a {
+        color: var(--white);
+        text-decoration: none;
+        font-size: 1rem;
+        transition: color 0.3s;
+      }
+
+      nav .nav-links ul li a:hover {
+        color: var(--accent-yellow);
+      }
+
+      nav .menu-toggle {
+        display: none;
+        font-size: 1.5rem;
+        color: var(--white);
+        background: none;
+        border: none;
+        cursor: pointer;
+      }
+
+      nav .menu-toggle .bar {
+        display: block;
+        width: 25px;
+        height: 3px;
+        background-color: var(--white);
+        margin: 5px 0;
+        transition: all 0.3s ease;
+      }
+
+      /* Responsive */
+      @media (max-width: 768px) {
+        nav .nav-links {
+          display: none;
+          position: absolute;
+          top: 60px;
+          right: 2rem;
+          background-color: var(--primary-green);
+          padding: 1rem;
+          border-radius: 4px;
+          box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+          width: 200px; /* Đảm bảo chiều rộng phù hợp cho menu dọc */
+        }
+
+        nav .nav-links.active {
+          display: flex;
+          flex-direction: column;
+          align-items: flex-start; /* Căn trái các mục */
+        }
+
+        nav .nav-links ul {
+          flex-direction: column;
+          width: 100%;
+        }
+
+        nav .nav-links ul li {
+          margin: 0.5rem 0;
+          width: 100%; /* Mỗi mục chiếm toàn bộ chiều rộng */
+          text-align: left; /* Căn trái nội dung */
+        }
+
+        nav .nav-links ul li a {
+          display: block;
+          padding: 0.5rem 0; /* Thêm padding để dễ nhấn */
+        }
+
+        nav .menu-toggle {
+          display: block;
+        }
+
+        nav .menu-toggle.active .bar:nth-child(2) {
+          opacity: 0;
+        }
+
+        nav .menu-toggle.active .bar:nth-child(1) {
+          transform: rotate(45deg) translate(5px, 5px);
+        }
+
+        nav .menu-toggle.active .bar:nth-child(3) {
+          transform: rotate(-45deg) translate(5px, -5px);
+        }
+      }
+      /* tintuc */
+      #news-detail-section {
+        padding: 4rem 2rem;
+        max-width: 1000px;
+        margin: 0 auto;
+
+        border-radius: 12px;
+        box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15);
+        position: relative;
+      }
+
+      #news-detail-section::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 100px;
+        height: 4px;
+
+        border-radius: 2px;
+      }
+
+      #news-detail-section h2 {
+        font-size: 2.8rem;
+        color: var(--primary-green);
+        margin-bottom: 1rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        text-align: center;
+      }
+
+      .news-meta {
+        font-size: 1rem;
+        color: var(--earth-brown);
+        margin-bottom: 2rem;
+        font-style: italic;
+        text-align: center;
+      }
+
+      .news-image {
+        width: 100%;
+        height: 450px;
+        object-fit: cover;
+        border-radius: 12px;
+        margin-bottom: 2rem;
+        border: 3px solid var(--accent-yellow);
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+      }
+
+      .news-body {
+        font-size: 1.15rem;
+        color: var(--earth-brown);
+        line-height: 1.9;
+      }
+
+      .news-body p {
+        margin-bottom: 1.5rem;
+        text-align: justify;
+      }
+
+      .news-body strong {
+        color: var(--primary-green);
+        font-weight: 700;
+      }
+
+      .back-link {
+        display: inline-block;
+        margin-top: 2.5rem;
+        color: var(--primary-green);
+        text-decoration: none;
+        font-weight: bold;
+        font-size: 1.1rem;
+        padding: 0.5rem 1rem;
+        border: 2px solid var(--primary-green);
+        border-radius: 8px;
+        transition: all 0.3s ease;
+      }
+
+      .back-link:hover {
+        color: var(--accent-yellow);
+        border-color: var(--accent-yellow);
+        background: rgba(255, 208, 0, 0.1);
+      }
+
+      @media (max-width: 768px) {
+        #news-detail-section {
+          padding: 2rem 1rem;
+        }
+
+        #news-detail-section h2 {
+          font-size: 2rem;
+        }
+
+        .news-meta {
+          font-size: 0.9rem;
+        }
+
+        .news-image {
+          height: 300px;
+        }
+
+        .news-body {
+          font-size: 1rem;
+        }
+
+        .back-link {
+          font-size: 1rem;
+          padding: 0.4rem 0.8rem;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <nav>
+      <a href="/homePage" class="logo">
+        <span>VIETNAM</span>
+        <span>WILDLIFE</span>
+      </a>
+      <div class="nav-links">
+        <ul>
+          <li><a href="/homePage">Trang Chủ</a></li>
+          <li><a href="/homePage#map-section">Bản Đồ</a></li>
+          <li><a href="/homePage#identifier-section">Nhận Diện Loài</a></li>
+          <li><a href="/wildData">Cơ Sở Dữ Liệu</a></li>
+          <li><a href="/homePage#report-section">Báo Cáo</a></li>
+          <li><a href="/homePage#hotline-section">Tra Cứu</a></li>
+          <li><a href="/login">Đăng Nhập</a></li>
+        </ul>
+      </div>
+      <button class="menu-toggle">
+        <span class="bar"></span>
+        <span class="bar"></span>
+        <span class="bar"></span>
+      </button>
+    </nav>
+    <br />
+
+    <section id="news-detail-section">
+      <h2>Thúc đẩy du lịch gắn với bảo tồn động vật hoang dã</h2>
+      <p class="news-meta">
+        Những năm gần đây, các tour du lịch khám phá thiên nhiên và bảo tồn động
+        vật hoang dã đặc trưng được các vườn quốc gia và khu bảo tồn thiên nhiên
+        trên cả nước triển khai ngày càng phong phú, hiệu quả. Không chỉ mang
+        lại giá trị kinh tế-xã hội ở địa phương, hình thức du lịch này còn góp
+        phần nâng cao nhận thức và hành động của cộng đồng trong bảo vệ thiên
+        nhiên.
+      </p>
+      <img
+        src="/images/tinTuc6.webp"
+        class="news-image"
+        alt="Wildlife Protection"
+      />
+      <div class="news-body">
+        <p><strong>Những trải nghiệm "có một không hai"</strong></p>
+        <p>
+          Đầu tháng tư này, rừng nguyên sinh Cúc Phương (Ninh Bình) đón thêm
+          những “cư dân” trở về. Trong sự hồi hộp quan sát của hơn 20 du khách,
+          khi cánh cửa lồng sắt mở ra, một con cầy gấm di chuyển rất nhanh và
+          biến mất dưới tán rừng xanh. Khoảnh khắc ấy là điểm nhấn của tour “Về
+          nhà”, sản phẩm du lịch độc đáo của Vườn quốc gia Cúc Phương.
+        </p>
+
+        <p>
+          Ra mắt từ tháng 3/2021, tour “Về nhà” cho phép du khách được chứng
+          kiến và tham gia vào quy trình tái thả động vật hoang dã sau cứu hộ.
+          Đây không chỉ là một trải nghiệm du lịch mà còn là hành trình đồng
+          hành với công tác bảo tồn thiên nhiên, một công việc vốn đòi hỏi quy
+          trình nghiêm ngặt, chi phí lớn và tâm huyết bền bỉ từ đội ngũ chuyên
+          môn. Sau khi được cứu hộ và chăm sóc đủ điều kiện, các cá thể sẽ được
+          thả về rừng nguyên sinh.
+        </p>
+
+        <p>
+          Nhiều năm qua, hàng trăm đợt tái thả đã được thực hiện với hàng nghìn
+          động vật thuộc nhiều loài khác nhau. Theo Giám đốc Vườn quốc gia Cúc
+          Phương Nguyễn Văn Chính, mục tiêu cao nhất của công tác cứu hộ là đưa
+          động vật trở lại môi trường tự nhiên. Tour “Về nhà” giúp lan tỏa thông
+          điệp đó một cách trực tiếp, dễ chạm tới cảm xúc của công chúng, từ đó
+          lan tỏa tinh thần du lịch có trách nhiệm với thiên nhiên và động vật
+          hoang dã.
+        </p>
+
+        <p>
+          “Tôi nghĩ rằng bất kỳ ai chứng kiến khoảnh khắc những động vật được
+          trở lại với rừng đều có cảm xúc đặc biệt; từ đó khơi dậy ý thức, trách
+          nhiệm của mỗi người trong việc bảo vệ động vật hoang dã không chỉ
+          trong khi tham gia du lịch mà còn cả trong đời sống hằng ngày”, du
+          khách Phan Văn Tùng chia sẻ.
+        </p>
+
+        <p>
+          Vườn quốc gia Cúc Phương cũng là một điểm đến thiên nhiên nổi bật
+          trong thời điểm mùa hè với tour “Tham quan bằng xe điện xem đom đóm và
+          động vật hoang dã ban đêm”; mang đến cho du khách trải nghiệm tìm hiểu
+          về nhiều loại động vật hoang dã sinh sống, kiếm ăn ở môi trường tự
+          nhiên vào ban đêm, như: Hươu, nai, tê tê, cầy vằn, cầy mực, mèo rừng,
+          rái cá, culi...
+        </p>
+
+        <p>
+          Du lịch có trách nhiệm với thiên nhiên đã hình thành tại nhiều vườn
+          quốc gia, như: Cúc Phương, Phú Quốc, Cát Tiên, Núi Chúa, Cát Bà, Ba
+          Bể, Yok Đôn, Pù Mát… hay các khu bảo tồn thiên nhiên như Pù Luông
+          (Thanh Hóa), Sơn Trà (Đà Nẵng)... Ngày 10/4 vừa qua, lần đầu tiên Vườn
+          quốc gia Côn Đảo (Bà Rịa-Vũng Tàu) công bố mở tour du lịch bảo tồn
+          thiên nhiên dài ngày tại các đảo nhỏ thường xuyên có rùa biển lên đẻ
+          trứng, gồm: Hòn Bảy Cạnh, Bãi Dương, Hòn Tài và Hòn Cau.
+        </p>
+
+        <p><strong>Cần sự phối hợp liên ngành </strong></p>
+
+        <p>
+          Quản lý, sử dụng hiệu quả tài nguyên thiên nhiên, bảo vệ môi trường và
+          đa dạng sinh học để phát triển du lịch bền vững là mục tiêu quan trọng
+          trong Chiến lược phát triển du lịch Việt Nam đến năm 2030. Đây là loại
+          hình du lịch mà lợi nhuận được chia sẻ cho cộng đồng địa phương, đồng
+          thời giảm thiểu tác động tiêu cực đến môi trường, xã hội và góp phần
+          bảo tồn văn hóa, sinh cảnh và các loài hoang dã.
+        </p>
+
+        <p>
+          Tuy nhiên, triển khai các tour du lịch trải nghiệm gắn với bảo tồn
+          động vật hoang dã không đơn giản. Giám đốc Trung tâm Giáo dục Môi
+          trường và Dịch vụ Vườn quốc gia Cúc Phương Phạm Kiên Cường cho biết,
+          tái thả động vật phải bảo đảm nguyên tắc bảo tồn nghiêm ngặt để tránh
+          gây nguy hiểm cho du khách.
+        </p>
+
+        <p>
+          Kinh phí cứu hộ, bảo tồn, tái thả lại lớn trong khi thiết kế tour cần
+          nghiên cứu kỹ lưỡng, không thể cạnh tranh bằng giá rẻ. Nếu không tổ
+          chức bài bản, loại hình du lịch này có thể tạo áp lực lên môi trường
+          sống tự nhiên của động vật. Do đó, cần sự phối hợp chặt chẽ từ các
+          bên: Doanh nghiệp du lịch, kiểm lâm, nhà khoa học và chính quyền địa
+          phương.
+        </p>
+
+        <p>
+          Nhà bảo tồn linh trưởng Bùi Văn Tuấn, Giám đốc Công ty Hivooc khẳng
+          định, giá trị đa dạng sinh học tại Sơn Trà và nhiều khu bảo tồn khác
+          cần được nâng tầm thông qua du lịch và giáo dục phù hợp. Theo Cục Lâm
+          nghiệp (Bộ Nông nghiệp và Môi trường), các vườn quốc gia mang về hơn
+          2.000 tỷ đồng mỗi năm từ dịch vụ du lịch rừng - nguồn lực quan trọng
+          cho bảo vệ rừng và nâng cao thu nhập cho người dân địa phương.
+        </p>
+
+        <p>
+          Việt Nam sở hữu nguồn tài nguyên đa dạng sinh học có giá trị quốc gia
+          và toàn cầu với gần 180 khu bảo tồn là điểm đến giàu tiềm năng cho du
+          lịch trải nghiệm và giáo dục. Thúc đẩy du lịch dựa vào thiên nhiên gắn
+          với bảo tồn động vật hoang dã là xu hướng tất yếu và cần thiết cho
+          phát triển bền vững trong thời gian tới
+        </p>
+
+        <a
+          href="https://nhandan.vn/thuc-day-du-lich-gan-voi-bao-ton-dong-vat-hoang-da-post874512.html"
+          target="_blank"
+          >Nguồn</a
+        >
+      </div>
+      <a href="/homePage#news-section" class="back-link"
+        >Quay lại danh sách tin tức</a
+      >
+    </section>
+
+    <script>
+      const menuToggle = document.querySelector(".menu-toggle");
+      const navLinks = document.querySelector(".nav-links");
+
+      menuToggle.addEventListener("click", () => {
+        menuToggle.classList.toggle("active");
+        navLinks.classList.toggle("active");
+      });
+    </script>
+  </body>
+</html>

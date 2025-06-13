@@ -1,0 +1,1072 @@
+<!DOCTYPE html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Diễn đàn - Bảo vệ Động vật</title>
+    <link rel="stylesheet" href="https://unpkg.com/aos@2.3.1/dist/aos.css" />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+    />
+    <link rel="stylesheet" href="/css/styles.css" />
+    <style>
+      nav {
+        background-color: #2e7d32 !important;
+      }
+      #forum-section {
+        max-width: 1200px;
+        margin: 40px auto;
+        padding: 20px;
+        background: rgba(255, 255, 255, 0.95);
+        border-radius: 10px;
+        box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+        display: flex;
+        gap: 20px;
+      }
+      #left-panel {
+        width: 30%;
+        background: #e8f5e9;
+        padding: 20px;
+        border-radius: 10px;
+        box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+      }
+      #left-panel .user-info {
+        text-align: center;
+        margin-bottom: 15px;
+      }
+      #left-panel .user-info img {
+        font-size: 55px; /* Kích thước biểu tượng tương đương 50px */
+        color: #2e7d32; /* Màu xanh lá cây */
+        background-color: white; /* Nền trắng */
+        border-radius: 50%; /* Hình tròn */
+        padding: 5px; /* Khoảng cách để viền không sát biểu tượng */
+        border: 2px solid #4caf50; /* Viền xanh lá cây sáng */
+        margin-bottom: 10px; /* Khoảng cách dưới */
+        display: inline-block; /* Đảm bảo viền bao quanh đúng */
+        width: 50px; /* Kích thước tổng thể */
+        height: 50px; /* Kích thước tổng thể */
+        line-height: 50px; /* Căn giữa biểu tượng */
+        text-align: center; /* Căn giữa biểu tượng */
+      }
+      #left-panel .user-info h3 {
+        color: #2e7d32;
+        font-size: 24px;
+        margin: 0;
+      }
+      #left-panel .create-post-btn {
+        display: block;
+        width: 100%;
+        padding: 10px;
+        background: #4caf50;
+        color: white;
+        text-align: center;
+        font-size: 16px;
+        font-weight: 500;
+        border: none;
+        border-radius: 5px;
+        cursor: pointer;
+        transition: background 0.3s, transform 0.2s;
+        margin-bottom: 15px;
+      }
+      #left-panel .create-post-btn:hover {
+        background: #2e7d32;
+        transform: scale(1.02);
+      }
+      #my-posts {
+        margin-top: 10px;
+      }
+      .user-post-item {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 10px;
+        margin-bottom: 10px;
+        background: white;
+        border-radius: 5px;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+        cursor: pointer;
+        transition: transform 0.2s;
+      }
+      .user-post-item:hover {
+        transform: translateY(-2px);
+        background: #f5f5f5;
+      }
+      .user-post-item span {
+        color: #333;
+        font-size: 14px;
+        flex: 1;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      .user-post-item .delete-btn {
+        background: #ff5252;
+        color: white;
+        border: none;
+        border-radius: 5px;
+        padding: 5px 10px;
+        cursor: pointer;
+        font-size: 12px;
+        transition: background 0.3s;
+      }
+      .user-post-item .delete-btn:hover {
+        background: #e53935;
+      }
+      #forum-content {
+        width: 70%;
+      }
+      #forum-content h2 {
+        text-align: center;
+        color: #2e7d32;
+        font-size: 32px;
+        margin-bottom: 20px;
+      }
+      .create-post-btn {
+        display: block;
+        width: 100%;
+        padding: 12px;
+        background: #4caf50;
+        color: white;
+        text-align: center;
+        font-size: 18px;
+        font-weight: 500;
+        border: none;
+        border-radius: 5px;
+        cursor: pointer;
+        transition: background 0.3s, transform 0.2s;
+        margin-bottom: 20px;
+      }
+      .create-post-btn:hover {
+        background: #2e7d32;
+        transform: scale(1.02);
+      }
+      #post-form {
+        display: none;
+        flex-direction: column;
+        gap: 10px;
+        margin-bottom: 30px;
+        padding: 20px;
+        background: #f5f5f5;
+        border-radius: 5px;
+      }
+      #post-form.active {
+        display: flex;
+      }
+      #post-form textarea {
+        height: 100px;
+        padding: 10px;
+        border: 1px solid #ddd;
+        border-radius: 5px;
+        resize: vertical;
+        font-size: 16px;
+      }
+      #post-form input[type="file"] {
+        padding: 10px 0;
+      }
+      #post-form button {
+        padding: 10px;
+        background: #4caf50;
+        color: white;
+        border: none;
+        border-radius: 5px;
+        cursor: pointer;
+        transition: background 0.3s;
+      }
+      #post-form button:hover {
+        background: #2e7d32;
+      }
+      #image-preview {
+        max-width: 100%;
+        max-height: auto;
+        border-radius: 5px;
+        margin-top: 10px;
+        display: none;
+      }
+      .post-card {
+        border: 1px solid #ddd;
+        border-radius: 5px;
+        padding: 15px;
+        margin-bottom: 20px;
+        background: white;
+        box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+        position: relative;
+      }
+      .post-card img {
+        max-width: 100%;
+        border-radius: 5px;
+        margin-top: 10px;
+      }
+      .post-card .post-header {
+        display: flex;
+        justify-content: space-between;
+        margin-bottom: 10px;
+      }
+      .post-card .post-header strong {
+        color: #2e7d32;
+      }
+      .post-card .post-content {
+        margin-bottom: 10px;
+      }
+      .post-card .post-interactions {
+        display: flex;
+        gap: 20px;
+        color: #555;
+        margin-bottom: 10px;
+      }
+      .post-actions {
+        display: flex;
+        gap: 10px;
+        margin-bottom: 10px;
+      }
+      .post-actions button {
+        padding: 8px 12px;
+        border: none;
+        border-radius: 5px;
+        cursor: pointer;
+        font-size: 14px;
+        transition: background 0.3s;
+      }
+      .like-btn {
+        background: #e0e0e0;
+        color: #333;
+      }
+      .like-btn.liked {
+        background: #ff5252;
+        color: white;
+      }
+      .like-btn:hover {
+        background: #d0d0d0;
+      }
+      .like-btn.liked:hover {
+        background: #e53935;
+      }
+      .comment-form {
+        display: flex;
+        gap: 10px;
+      }
+      .comment-form input {
+        flex: 1;
+        padding: 8px;
+        border: 1px solid #ddd;
+        border-radius: 5px;
+        font-size: 14px;
+      }
+      .comment-form button {
+        padding: 8px 12px;
+        background: #4caf50;
+        color: white;
+        border: none;
+        border-radius: 5px;
+        cursor: pointer;
+      }
+      .comment-form button:hover {
+        background: #2e7d32;
+      }
+      .view-comments-btn {
+        padding: 8px 12px;
+        background: #2196f3;
+        color: white;
+        border: none;
+        border-radius: 5px;
+        cursor: pointer;
+      }
+      .view-comments-btn:hover {
+        background: #1976d2;
+      }
+      .comments-modal {
+        display: none;
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background-color: rgba(0, 0, 0, 0.5);
+        z-index: 2000;
+        justify-content: center;
+        align-items: center;
+        overflow-y: auto;
+      }
+      .comments-modal.active {
+        display: flex;
+      }
+      .comments-modal-content {
+        background-color: #fff;
+        border-radius: 10px;
+        max-width: 600px;
+        width: 90%;
+        padding: 20px;
+        position: relative;
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+        animation: fadeIn 0.3s ease;
+        margin: 20px 0;
+        max-height: 80vh;
+        overflow-y: auto;
+      }
+      .comments-modal-content h3 {
+        color: #2e7d32;
+        font-size: 1.8rem;
+        margin-bottom: 15px;
+      }
+      .comment-item {
+        display: flex;
+        flex-direction: column;
+        padding: 10px;
+        background: #f8f9fa;
+        border-radius: 8px;
+        margin-bottom: 10px;
+        transition: transform 0.2s;
+      }
+      .comment-item:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
+      }
+      .comment-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 5px;
+      }
+      .comment-header strong {
+        color: #2e7d32;
+        font-size: 16px;
+        font-weight: 600;
+      }
+      .comment-header span {
+        color: #666;
+        font-size: 12px;
+        font-style: italic;
+      }
+      .comment-content {
+        color: #333;
+        font-size: 1.1rem;
+        margin: 10px 0;
+        max-height: 400px;
+        overflow-y: auto;
+        padding-right: 10px;
+      }
+      .close-btn {
+        position: absolute;
+        top: 10px;
+        right: 10px;
+        background: #ff5252;
+        color: white;
+        border: none;
+        border-radius: 8px;
+        padding: 8px 16px;
+        cursor: pointer;
+        font-size: 14px;
+        font-weight: 500;
+        transition: background 0.3s, transform 0.2s;
+      }
+      .close-btn:hover {
+        background: #e53935;
+        transform: scale(1.05);
+      }
+      @keyframes fadeIn {
+        from {
+          opacity: 0;
+        }
+        to {
+          opacity: 1;
+        }
+      }
+      body.modal-open {
+        overflow: hidden;
+      }
+      .error-message {
+        color: red;
+        text-align: center;
+        margin-bottom: 10px;
+        display: none;
+      }
+      .notification {
+        position: fixed;
+        top: 20px;
+        right: 20px;
+        background: #4caf50;
+        color: white;
+        padding: 10px 20px;
+        border-radius: 5px;
+        box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+        display: none;
+        z-index: 1000;
+      }
+      .notification.active {
+        display: block;
+      }
+      @media (max-width: 600px) {
+        #forum-section {
+          margin: 20px 10px;
+          padding: 15px;
+          flex-direction: column;
+        }
+        #left-panel,
+        #forum-content {
+          width: 100%;
+        }
+        #left-panel {
+          margin-bottom: 20px;
+        }
+        #forum-content h2 {
+          font-size: 24px;
+        }
+        .create-post-btn {
+          font-size: 16px;
+          padding: 10px;
+        }
+        .post-card {
+          padding: 10px;
+        }
+        .post-actions {
+          flex-direction: column;
+          gap: 5px;
+        }
+        .comment-form {
+          flex-direction: column;
+        }
+        .comment-form input,
+        .comment-form button {
+          width: 100%;
+        }
+        .comments-modal-content {
+          width: 95%;
+          padding: 15px;
+        }
+        .comments-modal-content h3 {
+          font-size: 1.5rem;
+        }
+        .close-btn {
+          padding: 6px 12px;
+          font-size: 12px;
+        }
+        .comment-item {
+          padding: 8px;
+        }
+        .comment-header strong {
+          font-size: 14px;
+        }
+        .comment-content {
+          font-size: 1rem;
+        }
+        .user-post-item .delete-btn {
+          padding: 4px 8px;
+          font-size: 10px;
+        }
+      }
+    </style>
+    <link rel="stylesheet" href="/css/styles.css" />
+  </head>
+  <body>
+    <nav>
+      <a href="/homePage" class="logo">
+        <span>VIETNAM</span>
+        <span>WILDLIFE</span>
+      </a>
+      <div class="nav-links">
+        <ul id="nav-links-list">
+          <li><a href="/homePage">Trang Chủ</a></li>
+          <li><a href="/homePage#map-section">Bản Đồ</a></li>
+          <li><a href="/homePage#identifier-section">Nhận Diện Loài</a></li>
+          <li><a href="/wildData">Cơ Sở Dữ Liệu</a></li>
+          <li><a href="/homePage#report-section">Báo Cáo</a></li>
+          <li><a href="/homePage#hotline-section">Tra Cứu</a></li>
+          <li id="forum-link" style="display: none">
+            <a href="/forum">Diễn đàn</a>
+          </li>
+          <li id="admin-approve-link" style="display: none">
+            <a href="/admin/approve-posts">Duyệt bài</a>
+          </li>
+          <li id="auth-link"><a href="/login">Đăng Nhập</a></li>
+        </ul>
+      </div>
+      <button class="menu-toggle">
+        <span class="bar"></span>
+        <span class="bar"></span>
+        <span class="bar"></span>
+      </button>
+    </nav>
+
+    <section
+      id="forum-section"
+      data-aos="fade-up"
+      data-aos-duration="1000"
+      style="margin-top: 100px"
+    >
+      <div id="left-panel" data-aos="fade-up" data-aos-delay="200">
+        <div class="user-info">
+          <img src="/images/User.png" alt="Avatar" />
+          <h3 id="username-display">Tên đăng nhập</h3>
+        </div>
+        <button class="create-post-btn" onclick="togglePostForm()">
+          <i class="fas fa-plus"></i> Tạo bài viết mới
+        </button>
+        <div id="my-posts">
+          <h4>Bài viết của bạn</h4>
+          <div id="my-post-list"></div>
+        </div>
+      </div>
+      <div id="forum-content">
+        <h2 data-aos="fade-in" data-aos-delay="200">Diễn đàn</h2>
+        <div class="error-message" id="post-error"></div>
+        <form id="post-form" data-aos="fade-up" data-aos-delay="600">
+          <input type="hidden" id="userId" name="userId" />
+          <textarea
+            name="content"
+            placeholder="Chia sẻ bài viết của bạn..."
+            required
+          ></textarea>
+          <input type="file" name="image" accept="image/*" id="image-input" />
+          <img id="image-preview" alt="Image Preview" />
+          <button type="submit">Đăng bài</button>
+        </form>
+        <div id="posts-list" data-aos="fade-up" data-aos-delay="800"></div>
+        <div id="notification" class="notification"></div>
+      </div>
+    </section>
+    <br />
+
+    <div class="comments-modal" id="comments-modal">
+      <div class="comments-modal-content">
+        <button class="close-btn" id="close-modal-btn">Đóng</button>
+        <h3>Bình luận</h3>
+        <div id="comments-content"></div>
+      </div>
+    </div>
+
+    <footer id="footer-section">
+      <div class="footer-container">
+        <div class="footer-col logo-col">
+          <h1>VIETNAM</h1>
+          <h3 style="color: var(--accent-yellow)">WILDLIFE</h3>
+          <p>Chung tay bảo tồn động vật quý hiếm</p>
+        </div>
+        <div class="footer-col link-col">
+          <h4>Liên kết</h4>
+          <ul>
+            <li><a href="#">Trang Chủ</a></li>
+            <li><a href="#map-section">Bản Đồ</a></li>
+            <li><a href="#identifier-section">Nhận Diện Loài</a></li>
+            <li><a href="#database-section">Cơ Sở Dữ Liệu</a></li>
+            <li><a href="#report-section">Báo Cáo</a></li>
+            <li><a href="#hotline-section">Tra Cứu</a></li>
+          </ul>
+        </div>
+        <div class="footer-col mission-col">
+          <h4>Theo dõi chúng tôi</h4>
+          <div class="social-icons">
+            <a href="#"><i class="fab fa-google"></i></a>
+            <a href="#"><i class="fab fa-facebook-f"></i></a>
+            <a href="#"><i class="fab fa-linkedin-in"></i></a>
+          </div>
+        </div>
+        <div class="footer-col contact-col">
+          <h4>Liên hệ chúng tôi</h4>
+          <p>Email: info@vku.udn.vn</p>
+          <p>Phone: 0365 667 768</p>
+          <p>Địa chỉ: Trần Đại Nghĩa, Ngũ Hành Sơn, Đà Nẵng</p>
+        </div>
+      </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/particles.js@2.0.0/particles.min.js"></script>
+    <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+    <script src="/js/auth.js"></script>
+    <script src="/js/animalWeb.js"></script>
+
+    <script>
+      AOS.init();
+
+      function togglePostForm() {
+        const postForm = document.getElementById("post-form");
+        postForm.classList.toggle("active");
+      }
+
+      document
+        .getElementById("image-input")
+        .addEventListener("change", (event) => {
+          const imagePreview = document.getElementById("image-preview");
+          const file = event.target.files[0];
+          if (file) {
+            const reader = new FileReader();
+            reader.onload = (e) => {
+              imagePreview.src = e.target.result;
+              imagePreview.style.display = "block";
+            };
+            reader.readAsDataURL(file);
+          } else {
+            imagePreview.src = "";
+            imagePreview.style.display = "none";
+          }
+        });
+
+      document.addEventListener("DOMContentLoaded", async () => {
+        const userId = localStorage.getItem("userId");
+        const username = localStorage.getItem("username");
+        const postForm = document.getElementById("post-form");
+        const postsList = document.getElementById("posts-list");
+        const userPostsList = document.getElementById("my-post-list");
+        const errorMessage = document.getElementById("post-error");
+        const notification = document.getElementById("notification");
+        const usernameDisplay = document.getElementById("username-display");
+
+        if (username) {
+          usernameDisplay.textContent = username;
+        }
+
+        if (userId && postForm) {
+          document.getElementById("userId").value = userId;
+          postForm.addEventListener("submit", async (e) => {
+            e.preventDefault();
+            const submitBtn = postForm.querySelector("button");
+            submitBtn.disabled = true;
+            submitBtn.textContent = "Đang đăng...";
+            const formData = new FormData(postForm);
+            try {
+              const response = await fetch("/api/posts", {
+                method: "POST",
+                body: formData,
+              });
+              if (!response.ok) {
+                throw new Error(`HTTP error! status: ${response.status}`);
+              }
+              const data = await response.json();
+              if (data.success) {
+                errorMessage.textContent =
+                  "Đăng bài thành công! Đang chờ duyệt.";
+                errorMessage.style.color = "#4caf50";
+                errorMessage.style.display = "block";
+                postForm.reset();
+                document.getElementById("image-preview").style.display = "none";
+                postForm.classList.remove("active");
+                setTimeout(() => {
+                  errorMessage.style.display = "none";
+                }, 3000);
+                fetchUserPosts();
+              } else {
+                errorMessage.textContent =
+                  data.error || "Đã xảy ra lỗi khi đăng bài!";
+                errorMessage.style.color = "red";
+                errorMessage.style.display = "block";
+              }
+            } catch (error) {
+              console.error("Error posting:", error);
+              errorMessage.textContent = `Đã xảy ra lỗi khi đăng bài: ${error.message}`;
+              errorMessage.style.color = "red";
+              errorMessage.style.display = "block";
+            } finally {
+              submitBtn.disabled = false;
+              submitBtn.textContent = "Đăng bài";
+            }
+          });
+        } else {
+          postForm.style.display = "none";
+          document.querySelector(".create-post-btn").style.display = "none";
+        }
+
+        async function checkIfLiked(postId) {
+          if (!userId) return false;
+          try {
+            const response = await fetch(
+              `/api/posts/${postId}/liked?userId=${userId}`
+            );
+            if (!response.ok) {
+              console.error(`Error checking like status: ${response.status}`);
+              return false;
+            }
+            const data = await response.json();
+            return data.liked;
+          } catch (error) {
+            console.error("Error checking like status:", error);
+            return false;
+          }
+        }
+
+        async function fetchPosts() {
+          try {
+            const response = await fetch(`/api/posts`);
+            if (!response.ok) {
+              throw new Error(`HTTP error! status: ${response.status}`);
+            }
+            const posts = await response.json();
+            postsList.innerHTML = "";
+            for (const post of posts) {
+              const interactionsResponse = await fetch(
+                `/api/posts/${post.post_id}`
+              );
+              if (!interactionsResponse.ok) {
+                console.error(
+                  `Error fetching interactions: ${interactionsResponse.status}`
+                );
+                continue;
+              }
+              const interactions = await interactionsResponse.json();
+              const liked = await checkIfLiked(post.post_id);
+              const postElement = document.createElement("div");
+              postElement.className = "post-card";
+              postElement.setAttribute("data-post-id", post.post_id);
+              postElement.innerHTML = `
+                <div class="post-header">
+                  <strong>${post.user_name}</strong>
+                  <span>${new Date(post.created_at).toLocaleString()}</span>
+                </div>
+                <div class="post-content">${post.content}</div>
+                ${
+                  post.image ? `<img src="${post.image}" alt="Post image">` : ""
+                }
+                <div class="post-interactions">
+                  <span><i class="fas fa-heart"></i> ${
+                    interactions.count
+                  }</span>
+                  <span class="comment-toggle" data-post-id="${post.post_id}">
+                    <i class="fas fa-comment"></i> ${
+                      interactions.comments.length
+                    } bình luận
+                  </span>
+                </div>
+                <div class="post-actions">
+                  <button class="like-btn ${liked ? "liked" : ""}">
+                    <i class="fas fa-heart"></i> ${liked ? "Đã thích" : "Thích"}
+                  </button>
+                  <form class="comment-form">
+                    <input type="text" name="content" placeholder="Viết bình luận..." required>
+                    <button type="submit">Gửi</button>
+                  </form>
+                  <button class="view-comments-btn" data-post-id="${
+                    post.post_id
+                  }">Xem bình luận</button>
+                </div>
+              `;
+
+              const commentToggle =
+                postElement.querySelector(".comment-toggle");
+              commentToggle.addEventListener("click", () => {
+                const postId = commentToggle.getAttribute("data-post-id");
+                toggleComments(postId);
+              });
+
+              const viewCommentsBtn =
+                postElement.querySelector(".view-comments-btn");
+              viewCommentsBtn.addEventListener("click", () => {
+                const postId = viewCommentsBtn.getAttribute("data-post-id");
+                toggleComments(postId);
+              });
+
+              const likeButton = postElement.querySelector(".like-btn");
+              likeButton.addEventListener("click", () =>
+                likePost(post.post_id, likeButton)
+              );
+
+              const commentForm = postElement.querySelector(".comment-form");
+              commentForm.addEventListener("submit", (event) =>
+                commentPost(event, post.post_id)
+              );
+
+              postsList.appendChild(postElement);
+            }
+          } catch (error) {
+            console.error("Error fetching all posts:", error);
+            errorMessage.textContent = `Đã xảy ra lỗi khi tải bài đăng: ${error.message}`;
+            errorMessage.style.display = "block";
+          }
+        }
+
+        async function fetchUserPosts() {
+          userPostsList.innerHTML =
+            '<p style="text-align: center; color: #666;">Đang tải bài viết...</p>';
+          if (!userId) {
+            userPostsList.innerHTML =
+              '<p style="text-align: center; color: #666;">Vui lòng đăng nhập để xem bài đăng của bạn.</p>';
+            return;
+          }
+          try {
+            const response = await fetch(`/posts/user?userId=${userId}`);
+            if (!response.ok) {
+              throw new Error(`HTTP error! status: ${response.status}`);
+            }
+            const data = await response.json();
+            userPostsList.innerHTML = "";
+            if (Array.isArray(data)) {
+              if (data.length === 0) {
+                userPostsList.innerHTML =
+                  '<p style="text-align: center; color: #666;">Bạn chưa có bài đăng nào.</p>';
+                return;
+              }
+              data.forEach((post) => {
+                const postItem = document.createElement("div");
+                postItem.className = "user-post-item";
+                postItem.setAttribute("data-post-id", post.post_id);
+                postItem.innerHTML = `
+                  <span title="${post.content}">${post.content}</span>
+                  <button class="delete-btn" data-post-id="${post.post_id}">
+                    Xóa
+                  </button>
+                `;
+                postItem.addEventListener("click", (e) => {
+                  if (e.target.className !== "delete-btn") {
+                    const postElement = document.querySelector(
+                      `.post-card[data-post-id="${post.post_id}"]`
+                    );
+                    if (postElement) {
+                      postElement.scrollIntoView({ behavior: "smooth" });
+                    }
+                  }
+                });
+                const deleteBtn = postItem.querySelector(".delete-btn");
+                deleteBtn.addEventListener("click", (e) => {
+                  e.stopPropagation();
+                  deletePost(post.post_id, deleteBtn);
+                });
+                userPostsList.appendChild(postItem);
+              });
+            } else {
+              console.error("API did not return an array:", data);
+              userPostsList.innerHTML =
+                '<p style="text-align: center; color: #666;">' +
+                (data.error || "Đã xảy ra lỗi khi tải bài đăng!") +
+                "</p>";
+            }
+          } catch (error) {
+            console.error("Error fetching user posts:", error);
+            userPostsList.innerHTML = `<p style="text-align: center; color: #666;">Đã xảy ra lỗi khi tải bài đăng: ${error.message}. Vui lòng kiểm tra kết nối server.</p>`;
+          }
+        }
+
+        async function deletePost(postId, button) {
+          const userId = localStorage.getItem("userId");
+          if (!userId) {
+            alert("Vui lòng đăng nhập để thực hiện thao tác!");
+            return;
+          }
+          if (confirm("Bạn có chắc chắn muốn xóa bài đăng này không?")) {
+            button.disabled = true;
+            button.textContent = "Đang xóa...";
+            try {
+              const response = await fetch("/api/posts/delete", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ postId, userId }),
+              });
+              if (!response.ok) {
+                throw new Error(`HTTP error! status: ${response.status}`);
+              }
+              const data = await response.json();
+              if (data.success) {
+                notification.textContent = "Xóa bài thành công!";
+                notification.classList.add("active");
+                const postElement = document.querySelector(
+                  `.post-card[data-post-id="${postId}"]`
+                );
+                if (postElement) postElement.remove();
+                const userPostItem = document.querySelector(
+                  `.user-post-item[data-post-id="${postId}"]`
+                );
+                if (userPostItem) userPostItem.remove();
+                setTimeout(() => {
+                  notification.classList.remove("active");
+                }, 3000);
+                if (userPostsList.children.length === 0) {
+                  userPostsList.innerHTML =
+                    '<p style="text-align: center; color: #666;">Bạn chưa có bài đăng nào.</p>';
+                }
+                fetchPosts();
+              } else {
+                errorMessage.textContent =
+                  data.error || "Đã xảy ra lỗi khi xóa bài!";
+                errorMessage.style.color = "red";
+                errorMessage.style.display = "block";
+              }
+            } catch (error) {
+              console.error("Error deleting post:", error);
+              errorMessage.textContent = `Đã xảy ra lỗi khi xóa bài: ${error.message}`;
+              errorMessage.style.color = "red";
+              errorMessage.style.display = "block";
+            } finally {
+              button.disabled = false;
+              button.textContent = "Xóa";
+            }
+          }
+        }
+
+        function toggleComments(postId) {
+          const commentsModal = document.getElementById("comments-modal");
+          const commentsContent = document.getElementById("comments-content");
+          const body = document.body;
+
+          if (commentsModal.classList.contains("active")) {
+            commentsModal.classList.remove("active");
+            body.classList.remove("modal-open");
+            commentsContent.innerHTML = "";
+          } else {
+            fetch(`/api/posts/${postId}`)
+              .then((response) => {
+                if (!response.ok) {
+                  throw new Error(`HTTP error! status: ${response.status}`);
+                }
+                return response.json();
+              })
+              .then((data) => {
+                commentsContent.innerHTML = data.comments
+                  .map(
+                    (c) => `
+                      <div class="comment-item">
+                        <div class="comment-header">
+                          <strong>${c.user_name}</strong>
+                          <span>${new Date(
+                            c.created_at
+                          ).toLocaleString()}</span>
+                        </div>
+                        <div class="comment-content">${c.content}</div>
+                      </div>
+                    `
+                  )
+                  .join("");
+                commentsModal.classList.add("active");
+                body.classList.add("modal-open");
+                commentsModal.setAttribute("data-post-id", postId);
+              })
+              .catch((error) => {
+                console.error("Error fetching comments:", error);
+                errorMessage.textContent = `Đã xảy ra lỗi khi tải bình luận: ${error.message}`;
+                errorMessage.style.display = "block";
+              });
+          }
+        }
+
+        async function likePost(postId, button) {
+          if (!userId) {
+            alert("Vui lòng đăng nhập để thích bài đăng!");
+            return;
+          }
+          try {
+            const response = await fetch("/api/likes", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ postId, userId }),
+            });
+            if (!response.ok) {
+              throw new Error(`HTTP error! status: ${response.status}`);
+            }
+            const data = await response.json();
+            if (data.success) {
+              button.classList.toggle("liked", data.status);
+              button.innerHTML = `<i class="fas fa-heart"></i> ${
+                data.status ? "Đã thích" : "Thích"
+              }`;
+              const postElement = button.closest(".post-card");
+              const likeCountElement = postElement.querySelector(
+                ".post-interactions span"
+              );
+              const currentCount = parseInt(
+                likeCountElement.textContent.split(" ")[1]
+              );
+              likeCountElement.innerHTML = `<i class="fas fa-heart"></i> ${
+                data.status ? currentCount + 1 : currentCount - 1
+              }`;
+            } else {
+              errorMessage.textContent =
+                data.error || "Đã xảy ra lỗi khi thích bài đăng!";
+              errorMessage.style.color = "red";
+              errorMessage.style.display = "block";
+            }
+          } catch (error) {
+            console.error("Error liking post:", error);
+            errorMessage.textContent = `Đã xảy ra lỗi khi thích bài đăng: ${error.message}`;
+            errorMessage.style.color = "red";
+            errorMessage.style.display = "block";
+          }
+        }
+
+        async function commentPost(event, postId) {
+          event.preventDefault();
+          if (!userId) {
+            alert("Vui lòng đăng nhập để bình luận!");
+            return;
+          }
+          const content = event.target.content.value;
+          try {
+            const response = await fetch("/api/comments", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ postId, userId, content }),
+            });
+            if (!response.ok) {
+              throw new Error(`HTTP error! status: ${response.status}`);
+            }
+            const data = await response.json();
+            if (data.success) {
+              event.target.reset();
+              const commentsModal = document.getElementById("comments-modal");
+              const newComment = document.createElement("div");
+              newComment.className = "comment-item";
+              newComment.innerHTML = `
+                <div class="comment-header">
+                  <strong>${localStorage.getItem("username")}</strong>
+                  <span>${new Date().toLocaleString()}</span>
+                </div>
+                <div class="comment-content">${content}</div>
+              `;
+              document
+                .getElementById("comments-content")
+                .appendChild(newComment);
+              const commentToggle = document.querySelector(
+                `.comment-toggle[data-post-id="${postId}"]`
+              );
+              const currentCount = parseInt(
+                commentToggle.textContent.split(" ")[1]
+              );
+              commentToggle.innerHTML = `<i class="fas fa-comment"></i> ${
+                currentCount + 1
+              } bình luận`;
+            } else {
+              errorMessage.textContent =
+                data.error || "Đã xảy ra lỗi khi bình luận!";
+              errorMessage.style.color = "red";
+              errorMessage.style.display = "block";
+            }
+          } catch (error) {
+            console.error("Error commenting post:", error);
+            errorMessage.textContent = `Đã xảy ra lỗi khi bình luận: ${error.message}`;
+            errorMessage.style.color = "red";
+            errorMessage.style.display = "block";
+          }
+        }
+
+        fetchPosts();
+        fetchUserPosts();
+
+        const closeModalBtn = document.getElementById("close-modal-btn");
+        if (closeModalBtn) {
+          closeModalBtn.addEventListener("click", () => {
+            const commentsModal = document.getElementById("comments-modal");
+            const body = document.body;
+            commentsModal.classList.remove("active");
+            body.classList.remove("modal-open");
+            document.getElementById("comments-content").innerHTML = "";
+          });
+        }
+
+        const socket = new WebSocket("ws://localhost:3001");
+        socket.onopen = () => {
+          console.log("WebSocket connected");
+          socket.send(JSON.stringify({ type: "subscribe", channel: "posts" }));
+        };
+        socket.onmessage = (event) => {
+          const data = JSON.parse(event.data);
+          if (data.type === "new_post") {
+            notification.textContent = "Có bài đăng mới được duyệt!";
+            notification.classList.add("active");
+            fetchPosts();
+            fetchUserPosts();
+            setTimeout(() => {
+              notification.classList.remove("active");
+            }, 5000);
+          }
+        };
+        socket.onclose = () => {
+          console.log("WebSocket disconnected");
+        };
+      });
+    </script>
+  </body>
+</html>

@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Duyệt Bài Đăng - Bảo vệ Động vật</title>
+    <link rel="stylesheet" href="https://unpkg.com/aos@2.3.1/dist/aos.css" />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+    />
+    <link rel="stylesheet" href="/css/styles.css" />
+    <style>
+      /* Thêm CSS để đảm bảo footer luôn ở dưới cùng */
+      html,
+      body {
+        height: 100%;
+        margin: 0;
+      }
+      body {
+        display: flex;
+        flex-direction: column;
+        min-height: 100vh;
+      }
+      main {
+        flex: 1 0 auto;
+      }
+      #footer-section {
+        flex-shrink: 0;
+        background: #2f5d3a;
+        color: #fff;
+        padding: 40px 20px;
+      }
+
+      nav {
+        background-color: #2e7d32 !important;
+      }
+      #approve-posts-section {
+        max-width: 800px;
+        margin: 40px auto;
+        padding: 20px;
+        background: rgba(255, 255, 255, 0.95);
+        border-radius: 10px;
+        box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+      }
+
+      #approve-posts-section h2 {
+        text-align: center;
+        color: #2e7d32;
+        font-size: 32px;
+        margin-bottom: 20px;
+      }
+
+      .post-card {
+        border: 1px solid #ddd;
+        border-radius: 5px;
+        padding: 15px;
+        margin-bottom: 20px;
+        background: white;
+        box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+      }
+
+      .post-card img {
+        max-width: 100%;
+        border-radius: 5px;
+        margin-top: 10px;
+      }
+
+      .post-card .post-header {
+        display: flex;
+        justify-content: space-between;
+        margin-bottom: 10px;
+      }
+
+      .post-card .post-header strong {
+        color: #2e7d32;
+      }
+
+      .post-card .post-content {
+        margin-bottom: 10px;
+        font-size: 16px;
+        color: #333;
+      }
+
+      .post-actions {
+        display: flex;
+        gap: 10px;
+        margin-top: 10px;
+      }
+
+      .post-actions button {
+        padding: 8px 12px;
+        border: none;
+        border-radius: 5px;
+        cursor: pointer;
+        font-size: 14px;
+        transition: background 0.3s, transform 0.2s;
+      }
+
+      .approve-btn {
+        background: #4caf50;
+        color: white;
+      }
+
+      .approve-btn:hover {
+        background: #2e7d32;
+        transform: scale(1.02);
+      }
+
+      .delete-btn {
+        background: #d32f2f;
+        color: white;
+      }
+
+      .delete-btn:hover {
+        background: #b71c1c;
+        transform: scale(1.02);
+      }
+
+      .error-message {
+        color: red;
+        text-align: center;
+        margin-bottom: 10px;
+        display: none;
+        font-size: 16px;
+      }
+
+      .notification {
+        position: fixed;
+        top: 20px;
+        right: 20px;
+        background: #4caf50;
+        color: white;
+        padding: 10px 20px;
+        border-radius: 5px;
+        box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+        display: none;
+        z-index: 1000;
+      }
+
+      .notification.active {
+        display: block;
+      }
+
+      @media (max-width: 600px) {
+        #approve-posts-section {
+          margin: 20px 10px;
+          padding: 15px;
+        }
+
+        #approve-posts-section h2 {
+          font-size: 24px;
+        }
+
+        .post-card {
+          padding: 10px;
+        }
+
+        .post-actions {
+          flex-direction: column;
+          gap: 5px;
+        }
+
+        .post-actions button {
+          width: 100%;
+          padding: 10px;
+          font-size: 16px;
+        }
+
+        .error-message {
+          font-size: 14px;
+        }
+      }
+
+      .footer-container {
+        display: flex;
+        flex-wrap: wrap;
+        max-width: 1200px;
+        margin: auto;
+      }
+      .footer-col {
+        flex: 1;
+        min-width: 200px;
+        padding: 0 15px;
+        margin-bottom: 20px;
+      }
+      .footer-col h4 {
+        font-size: 1.2rem;
+        margin-bottom: 1rem;
+        text-transform: uppercase;
+      }
+      .footer-col p,
+      .footer-col li {
+        font-size: 0.9rem;
+        line-height: 1.6;
+      }
+      .footer-col ul {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+      }
+      .footer-col a {
+        color: #fff;
+        text-decoration: none;
+      }
+      .footer-col a:hover {
+        text-decoration: underline;
+      }
+      .social-icons a {
+        margin-right: 10px;
+        font-size: 1.5rem;
+        color: #fff;
+        transition: color 0.3s;
+      }
+      .social-icons a:hover {
+        color: #ddd;
+      }
+      @media (max-width: 768px) {
+        .footer-container {
+          flex-direction: column;
+          align-items: center;
+        }
+        .footer-col {
+          text-align: center;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <nav>
+      <a href="/homePage" class="logo">
+        <span>VIETNAM</span>
+        <span>WILDLIFE</span>
+      </a>
+      <div class="nav-links">
+        <ul id="nav-links-list">
+          <li><a href="/homePage">Trang Chủ</a></li>
+          <li><a href="/homePage#map-section">Bản Đồ</a></li>
+          <li><a href="/homePage#identifier-section">Nhận Diện Loài</a></li>
+          <li><a href="/wildData">Cơ Sở Dữ Liệu</a></li>
+          <li><a href="/homePage#report-section">Báo Cáo</a></li>
+          <li><a href="/homePage#hotline-section">Tra Cứu</a></li>
+          <li id="forum-link" style="display: none">
+            <a href="/forum">Diễn đàn</a>
+          </li>
+          <li id="admin-approve-link" style="display: none">
+            <a href="/admin/approve-posts">Duyệt bài</a>
+          </li>
+          <li id="auth-link"><a href="/login">Đăng Nhập</a></li>
+        </ul>
+      </div>
+      <button class="menu-toggle">
+        <span class="bar"></span>
+        <span class="bar"></span>
+        <span class="bar"></span>
+      </button>
+    </nav>
+
+    <main>
+      <section
+        style="margin-top: 100px"
+        id="approve-posts-section"
+        data-aos="fade-up"
+        data-aos-duration="1000"
+      >
+        <h2 data-aos="fade-in" data-aos-delay="200">Duyệt Bài Đăng</h2>
+        <div class="error-message" id="approve-error"></div>
+        <div class="notification" id="notification"></div>
+        <div id="pending-posts" data-aos="fade-up" data-aos-delay="400"></div>
+      </section>
+    </main>
+
+    <footer id="footer-section">
+      <div class="footer-container">
+        <div class="footer-col logo-col">
+          <h1>VIETNAM</h1>
+          <h3 style="color: var(--accent-yellow)">WILDLIFE</h3>
+          <p>Chung tay bảo tồn động vật quý hiếm</p>
+        </div>
+        <div class="footer-col link-col">
+          <h4>Liên kết</h4>
+          <ul>
+            <li><a href="#">Trang Chủ</a></li>
+            <li><a href="#map-section">Bản Đồ</a></li>
+            <li><a href="#identifier-section">Nhận Diện Loài</a></li>
+            <li><a href="#database-section">Cơ Sở Dữ Liệu</a></li>
+            <li><a href="#report-section">Báo Cáo</a></li>
+            <li><a href="#hotline-section">Tra Cứu</a></li>
+          </ul>
+        </div>
+        <div class="footer-col mission-col">
+          <h4>Theo dõi chúng tôi</h4>
+          <div class="social-icons">
+            <a href="#"><i class="fab fa-google"></i></a>
+            <a href="#"><i class="fab fa-facebook-f"></i></a>
+            <a href="#"><i class="fab fa-linkedin-in"></i></a>
+          </div>
+        </div>
+        <div class="footer-col contact-col">
+          <h4>Liên hệ chúng tôi</h4>
+          <p>Email: info@vku.udn.vn</p>
+          <p>Phone: 0365 667 768</p>
+          <p>Địa chỉ: Trần Đại Nghĩa, Ngũ Hành Sơn, Đà Nẵng</p>
+        </div>
+      </div>
+    </footer>
+
+    <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+    <script src="/js/auth.js"></script>
+    <script src="/js/animalWeb.js"></script>
+    <script>
+      AOS.init();
+
+      document.addEventListener("DOMContentLoaded", async () => {
+        const userId = localStorage.getItem("userId");
+        const role = localStorage.getItem("role");
+        const pendingPosts = document.getElementById("pending-posts");
+        const errorMessage = document.getElementById("approve-error");
+        const notification = document.getElementById("notification");
+
+        if (role !== "admin") {
+          errorMessage.textContent =
+            "Chỉ admin mới có quyền truy cập trang này!";
+          errorMessage.style.display = "block";
+          pendingPosts.style.display = "none";
+          return;
+        }
+
+        async function fetchPendingPosts() {
+          try {
+            const userId = localStorage.getItem("userId");
+            if (!userId) {
+              errorMessage.textContent = "Vui lòng đăng nhập để xem bài đăng!";
+              errorMessage.style.display = "block";
+              return;
+            }
+
+            const response = await fetch("/api/posts/pending", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ userId }),
+            });
+
+            const data = await response.json();
+
+            if (response.ok && Array.isArray(data)) {
+              const posts = data;
+              pendingPosts.innerHTML = "";
+
+              if (posts.length === 0) {
+                pendingPosts.innerHTML =
+                  '<p style="text-align: center; color: #666;">Không có bài đăng nào chờ duyệt.</p>';
+                return;
+              }
+
+              for (const post of posts) {
+                const postElement = document.createElement("div");
+                postElement.className = "post-card";
+                postElement.innerHTML = `
+                  <div class="post-header">
+                    <strong>${post.user_name || "Người dùng ẩn danh"}</strong>
+                    <span>${new Date(post.created_at).toLocaleString()}</span>
+                  </div>
+                  <div class="post-content">${post.content}</div>
+                  ${
+                    post.image
+                      ? `<img src="${post.image}" alt="Post image">`
+                      : ""
+                  }
+                  <div class="post-actions">
+                    <button class="approve-btn" data-post-id="${
+                      post.post_id
+                    }">Duyệt</button>
+                    <button class="delete-btn" data-post-id="${
+                      post.post_id
+                    }">Xóa</button>
+                  </div>
+                `;
+
+                const approveBtn = postElement.querySelector(".approve-btn");
+                const deleteBtn = postElement.querySelector(".delete-btn");
+                approveBtn.addEventListener("click", () =>
+                  approvePost(post.post_id, approveBtn)
+                );
+                deleteBtn.addEventListener("click", () =>
+                  deletePost(post.post_id, deleteBtn)
+                );
+
+                pendingPosts.appendChild(postElement);
+              }
+            } else {
+              errorMessage.textContent =
+                data.error || "Đã xảy ra lỗi khi tải bài đăng!";
+              errorMessage.style.display = "block";
+            }
+          } catch (error) {
+            console.error("Error fetching pending posts:", error);
+            errorMessage.textContent = "Đã xảy ra lỗi khi tải bài đăng!";
+            errorMessage.style.display = "block";
+          }
+        }
+
+        async function approvePost(postId, button) {
+          const userId = localStorage.getItem("userId");
+          if (!userId) {
+            alert("Vui lòng đăng nhập để thực hiện thao tác!");
+            return;
+          }
+
+          if (confirm("Bạn có chắc chắn muốn duyệt bài đăng này không?")) {
+            button.disabled = true;
+            button.textContent = "Đang duyệt...";
+
+            try {
+              const response = await fetch("/handle/approve-post", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ postId, userId }),
+              });
+              const data = await response.json();
+
+              if (data.success) {
+                notification.textContent = "Duyệt bài thành công!";
+                notification.classList.add("active");
+                button.closest(".post-card").remove();
+
+                setTimeout(() => {
+                  notification.classList.remove("active");
+                }, 3000);
+
+                if (!pendingPosts.hasChildNodes()) {
+                  pendingPosts.innerHTML =
+                    '<p style="text-align: center; color: #666;">Không có bài đăng nào chờ duyệt.</p>';
+                }
+              } else {
+                errorMessage.textContent =
+                  data.error || "Đã xảy ra lỗi khi duyệt bài!";
+                errorMessage.style.display = "block";
+              }
+            } catch (error) {
+              console.error("Error approving post:", error);
+              errorMessage.textContent = "Đã xảy ra lỗi khi duyệt bài!";
+              errorMessage.style.display = "block";
+            } finally {
+              button.disabled = false;
+              button.textContent = "Duyệt";
+            }
+          }
+        }
+
+        async function deletePost(postId, button) {
+          const userId = localStorage.getItem("userId");
+          if (!userId) {
+            alert("Vui lòng đăng nhập để thực hiện thao tác!");
+            return;
+          }
+
+          if (confirm("Bạn có chắc chắn muốn xóa bài đăng này không?")) {
+            button.disabled = true;
+            button.textContent = "Đang xóa...";
+
+            try {
+              const response = await fetch("/handle/delete-post", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ postId, userId }),
+              });
+              const data = await response.json();
+
+              if (data.success) {
+                notification.textContent = "Xóa bài thành công!";
+                notification.classList.add("active");
+                button.closest(".post-card").remove();
+
+                setTimeout(() => {
+                  notification.classList.remove("active");
+                }, 3000);
+
+                if (!pendingPosts.hasChildNodes()) {
+                  pendingPosts.innerHTML =
+                    '<p style="text-align: center; color: #666;">Không có bài đăng nào chờ duyệt.</p>';
+                }
+              } else {
+                errorMessage.textContent =
+                  data.error || "Đã xảy ra lỗi khi xóa bài!";
+                errorMessage.style.display = "block";
+              }
+            } catch (error) {
+              console.error("Error deleting post:", error);
+              errorMessage.textContent = "Đã xảy ra lỗi khi xóa bài!";
+              errorMessage.style.display = "block";
+            } finally {
+              button.disabled = false;
+              button.textContent = "Xóa";
+            }
+          }
+        }
+
+        if (pendingPosts) {
+          fetchPendingPosts();
+        }
+      });
+    </script>
+  </body>
+</html>

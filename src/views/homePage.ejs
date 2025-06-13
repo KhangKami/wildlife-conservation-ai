@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Sách Đỏ Việt Nam - Động Vật Quý Hiếm</title>
+    <link rel="stylesheet" href="https://unpkg.com/aos@2.3.1/dist/aos.css" />
+
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"
+    />
+
+    <link rel="stylesheet" href="/css/styles.css" />
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  </head>
+  <body>
+    <!-- Particles background -->
+    <div id="particles-js"></div>
+
+    <!-- Thanh điều hướng -->
+    <nav>
+      <a href="/homePage" class="logo">
+        <span>VIETNAM</span>
+        <span>WILDLIFE</span>
+      </a>
+      <div class="nav-links">
+        <ul id="nav-links-list">
+          <li><a href="/homePage">Trang Chủ</a></li>
+          <li><a href="/homePage#map-section">Bản Đồ</a></li>
+          <li><a href="/homePage#identifier-section">Nhận Diện Loài</a></li>
+          <li><a href="/wildData">Cơ Sở Dữ Liệu</a></li>
+          <li><a href="/homePage#report-section">Báo Cáo</a></li>
+          <li><a href="/homePage#hotline-section">Tra Cứu</a></li>
+          <li id="forum-link" style="display: none">
+            <a href="/forum">Diễn đàn</a>
+          </li>
+          <li id="admin-approve-link" style="display: none">
+            <a href="/admin/approve-posts">Duyệt bài</a>
+          </li>
+          <li id="auth-link"><a href="/login">Đăng Nhập</a></li>
+        </ul>
+      </div>
+      <button class="menu-toggle">
+        <span class="bar"></span>
+        <span class="bar"></span>
+        <span class="bar"></span>
+      </button>
+    </nav>
+
+    <!-- Tiêu đề -->
+    <header data-aos="fade-in" data-aos-duration="1000">
+      <div class="video-background">
+        <iframe
+          src="https://www.youtube.com/embed/CG0nob5eNJo?autoplay=1&mute=1&loop=1&playlist=CG0nob5eNJo&controls=0&modestbranding=1&showinfo=0"
+          frameborder="0"
+          allow="autoplay; muted"
+          allowfullscreen
+        ></iframe>
+      </div>
+      <div class="header-content">
+        <h1 data-aos="zoom-in" data-aos-delay="200">
+          Bảo Tồn Sách Đỏ Việt Nam
+        </h1>
+        <p data-aos="fade-up" data-aos-delay="400">
+          Chung tay bảo vệ các loài động vật quý hiếm thông qua nâng cao nhận
+          thức, công nghệ và hành động cộng đồng.
+        </p>
+      </div>
+    </header>
+
+    <!-- Phần thống kê -->
+    <section id="stats-section" data-aos="fade-up" data-aos-duration="1000">
+      <h2 data-aos="zoom-in" data-aos-delay="200">
+        Tình trạng khẩn cấp của động vật Sách Đỏ
+      </h2>
+      <p class="intro" data-aos="fade-up" data-aos-delay="400">
+        Mỗi số liệu là lời cảnh báo. Hãy hành động ngay để bảo vệ đa dạng sinh
+        học!
+      </p>
+      <div class="stats-grid">
+        <div class="stat-item" data-aos="fade-up" data-aos-delay="600">
+          <i class="fas fa-paw"></i>
+          <div class="number" data-target="116">0</div>
+          <h3>Loài Nguy Cấp Cực Kỳ</h3>
+          <p>
+            Các loài đang đứng trước nguy cơ tuyệt chủng cần được bảo vệ khẩn
+            cấp.
+          </p>
+        </div>
+        <div class="stat-item" data-aos="fade-up" data-aos-delay="800">
+          <i class="fas fa-tree"></i>
+          <div class="number" data-target="170">0</div>
+          <h3>Khu Bảo Tồn</h3>
+          <p>
+            Nỗ lực bảo vệ môi trường sống cho động vật hoang dã trên khắp Việt
+            Nam.
+          </p>
+        </div>
+        <div class="stat-item" data-aos="fade-up" data-aos-delay="1000">
+          <i class="fas fa-exclamation-triangle"></i>
+          <div class="number" data-target="3100">0</div>
+          <h3>Báo Cáo Vi Phạm</h3>
+          <p>
+            Hành động cộng đồng giúp ngăn chặn săn bắn và buôn bán trái phép.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- sứ mệnh -->
+    <section id="mission-section">
+      <h2>Sứ Mệnh Của Chúng Tôi</h2>
+      <div class="mission-container">
+        <div class="mission-content" data-aos="fade-right">
+          <p class="mission-item">
+            <b>
+              Phổ biến kiến thức về các loài động vật quý hiếm, nguy cơ tuyệt
+              chủng và tầm quan trọng của đa dạng sinh học.</b
+            >
+          </p>
+          <p class="mission-item">
+            <b>
+              Động vật hoang dã ở Việt Nam đang dần biến mất vì săn bắt, buôn
+              bán trái phép và mất rừng. Mỗi loài biến mất là một phần thiên
+              nhiên vĩnh viễn ra đi. Hãy bảo vệ chúng, trước khi quá muộn.</b
+            >
+          </p>
+        </div>
+        <div class="mission-image" data-aos="fade-left">
+          <img
+            src="/images/baovedongvat.jpg"
+            alt="Cleaning Conservation Activity"
+            class="img-top"
+          />
+          <img
+            src="/images/baovedongvat2.jpg"
+            alt="Planting Conservation Activity"
+            class="img-bottom"
+          />
+        </div>
+      </div>
+    </section>
+
+    <!-- Bản đồ loài nguy cấp -->
+    <section id="map-section" data-aos="fade-up" data-aos-duration="1000">
+      <h2 data-aos="fade-in" data-aos-delay="200">
+        Bản Đồ Phân Bố Loài Nguy Cấp
+      </h2>
+
+      <div class="map-container">
+        <object
+          id="map-object"
+          type="image/svg+xml"
+          data="/images/banDomoi.svg"
+          data-aos="zoom-in"
+          data-aos-delay="600"
+        ></object>
+        <div id="species-info" class="species-info">
+          <h3 id="species-name">Chọn một tỉnh trên bản đồ</h3>
+          <p
+            id="province-name"
+            style="font-weight: bold; color: var(--primary-green)"
+          ></p>
+          <img id="species-image" src="" alt="Hình ảnh động vật" />
+          <p id="species-description">
+            Thông tin về động vật sẽ hiển thị tại đây.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Phần thống kê động vật Bị Đe Doạ -->
+    <section
+      id="endangered-stats-section"
+      data-aos="fade-up"
+      data-aos-duration="1000"
+    >
+      <h2 data-aos="fade-in" data-aos-delay="200">
+        Thống Kê Động Vật Bị Đe Doạ
+      </h2>
+      <div class="endangered-container">
+        <!-- Bên trái: Biểu đồ -->
+        <div class="chart-container" data-aos="zoom-in" data-aos-delay="400">
+          <h3>Xu Hướng Động Vật Bị Đe Doạ (2017-2024)</h3>
+          <canvas id="endangered-chart"></canvas>
+        </div>
+
+        <!-- Bên phải: Thẻ thông tin -->
+        <div class="category-stats" data-aos="fade-up" data-aos-delay="600">
+          <div class="category-card mammal">
+            <i class="fas fa-paw"></i>
+            <h4>Thú</h4>
+            <p class="count" data-target="112">0</p>
+            <p>Loài nguy cấp</p>
+          </div>
+          <div class="category-card bird">
+            <i class="fas fa-dove"></i>
+            <h4>Chim</h4>
+            <p class="count" data-target="51">0</p>
+            <p>Loài nguy cấp</p>
+          </div>
+          <div class="category-card reptile">
+            <i class="fas fa-dragon"></i>
+            <h4>Bò Sát</h4>
+            <p class="count" data-target="74">0</p>
+            <p>Loài nguy cấp</p>
+          </div>
+          <div class="category-card amphibian">
+            <i class="fas fa-frog"></i>
+            <h4>Lưỡng Cư</h4>
+            <p class="count" data-target="82">0</p>
+            <p>Loài nguy cấp</p>
+          </div>
+          <div class="category-card fish">
+            <i class="fas fa-fish"></i>
+            <h4>Cá</h4>
+            <p class="count" data-target="154">0</p>
+            <p>Loài nguy cấp</p>
+          </div>
+          <div class="category-card insect">
+            <i class="fas fa-bug"></i>
+            <h4>Côn Trùng</h4>
+            <p class="count" data-target="4">0</p>
+            <p>Loài nguy cấp</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- cuộn loa -->
+    <div class="carousel-body">
+      <div class="carousel-wrapper">
+        <button class="nav-car prev">&lt;</button>
+        <div class="carousel">
+          <div class="carousel-item" style="--i: 0; --img: url('saola.webp')">
+            <img src="/images/saola.webp" alt="Sao La" />
+          </div>
+          <div
+            class="carousel-item"
+            style="--i: 1; --img: url('HoDongDuong.jpg')"
+          >
+            <img src="/images/HoDongDuong.jpg" alt="Hổ Đông Dương" />
+          </div>
+          <div class="carousel-item" style="--i: 2; --img: url('GauCho.png')">
+            <img src="/images/GauCho.png" alt="Gấu chó" />
+          </div>
+          <div class="carousel-item" style="--i: 3; --img: url('GauNgua.JPG')">
+            <img src="/images/GauNgua.JPG" alt="Gấu ngựa" />
+          </div>
+          <div
+            class="carousel-item"
+            style="--i: 4; --img: url('VoocHaTinh.jpg')"
+          >
+            <img src="/images/VoocHaTinh.jpg" alt="Voọc Hà Tĩnh" />
+          </div>
+        </div>
+        <button class="nav-car next">&gt;</button>
+      </div>
+    </div>
+
+    <!-- Nhận diện loài qua hình ảnh -->
+    <section
+      id="identifier-section"
+      data-aos="fade-up"
+      data-aos-duration="1000"
+    >
+      <h2 data-aos="fade-in" data-aos-delay="200">Công Cụ Nhận Diện Loài</h2>
+      <form id="identifier-form" data-aos="fade-up" data-aos-delay="400">
+        <input
+          type="file"
+          id="species-search-image"
+          accept="image/*"
+          required
+        />
+        <button type="submit">Nhận Diện Loài</button>
+      </form>
+      <div id="identifier-result" data-aos="fade-in" data-aos-delay="600">
+        <img id="uploaded-image" src="" alt="Ảnh Tải Lên" />
+        <div id="result-card"></div>
+      </div>
+    </section>
+
+    <!-- Cơ sở dữ liệu đa dạng sinh học -->
+    <section id="database-section" data-aos="fade-up" data-aos-duration="1000">
+      <h2 data-aos="fade-in" data-aos-delay="200">
+        Cơ Sở Dữ Liệu Đa Dạng Sinh Học
+      </h2>
+      <input
+        type="text"
+        id="search-bar"
+        placeholder="Tìm kiếm theo tên thông thường hoặc khoa học..."
+        data-aos="fade-up"
+        data-aos-delay="400"
+      />
+      <div
+        class="species-grid"
+        id="species-grid"
+        data-aos="fade-up"
+        data-aos-delay="600"
+      ></div>
+    </section>
+
+    <!-- Báo cáo vi phạm -->
+    <section id="report-section" data-aos="fade-up" data-aos-duration="1000">
+      <h2 data-aos="fade-in" data-aos-delay="200">Báo Cáo Hành Vi Vi Phạm</h2>
+      <form id="report-form" data-aos="fade-up" data-aos-delay="400">
+        <textarea
+          id="report-description"
+          placeholder="Mô tả sự việc..."
+          required
+        ></textarea>
+        <input type="file" id="report-image" accept="image/*" />
+        <input
+          type="text"
+          id="report-location"
+          placeholder="Vị trí (tùy chọn)"
+        />
+        <label><input type="checkbox" id="anonymous" /> Gửi ẩn danh</label>
+        <button type="submit">Gửi Báo Cáo</button>
+      </form>
+      <div id="report-modal">
+        <div class="modal-content">
+          <p>Báo cáo đã được gửi thành công!</p>
+          <button onclick="closeReportModal()">Đóng</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Tra cứu đường dây nóng -->
+    <section id="hotline-section" data-aos="fade-up" data-aos-duration="1000">
+      <h2 data-aos="fade-in" data-aos-delay="200">Tra Cứu Đường Dây Nóng</h2>
+      <div id="hotline-lookup" data-aos="fade-up" data-aos-delay="400">
+        <h3 data-aos="fade-in" data-aos-delay="600">
+          <i class="fas fa-phone"></i> Đường Dây Nóng Báo Cáo Vi Phạm
+        </h3>
+        <select id="hotline-province" data-aos="fade-up" data-aos-delay="800">
+          <option value="national">Quốc Gia</option>
+          <option value="cuc">Cục Kiểm Lâm Trung Ương</option>
+          <option value="hanoi">Hà Nội</option>
+          <option value="hcm">TP. Hồ Chí Minh</option>
+          <option value="hue">Thừa Thiên Huế</option>
+          <option value="quangnam">Quảng Nam</option>
+          <option value="lamdong">Lâm Đồng</option>
+          <option value="bacgiang">Bắc Giang</option>
+          <option value="langson">Lạng Sơn</option>
+          <option value="hagiang">Hà Giang</option>
+        </select>
+        <div id="hotline-result" data-aos="fade-in" data-aos-delay="1000">
+          <p>Vui lòng chọn khu vực để xem thông tin đường dây nóng.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- báo -->
+    <section id="news-section">
+      <h2>Tin Tức Bảo Tồn</h2>
+      <div class="news-grid">
+        <a href="/tintuc1" class="news-card" data-aos="fade-up">
+          <img src="/images/tinTuc3.jpg" alt="News 1 Thumbnail" />
+          <div class="news-content">
+            <h3>Bảo vệ động vật hoang dã trước nguy cơ bị tàn sát</h3>
+            <p class="news-date">🕒 20/01/2025</p>
+          </div>
+        </a>
+        <a
+          href="/tintuc2"
+          class="news-card"
+          data-aos="fade-up"
+          data-aos-delay="100"
+        >
+          <img src="/images/tinTuc5.webp" alt="News 2 Thumbnail" />
+          <div class="news-content">
+            <h3>Cứu hộ nhiều cá thể động vật hoang dã nguy cấp, quý hiếm</h3>
+            <p class="news-date">🕒 24/04/2025</p>
+          </div>
+        </a>
+        <a
+          href="/tintuc3"
+          class="news-card"
+          data-aos="fade-up"
+          data-aos-delay="200"
+        >
+          <img src="/images/tinTuc6.webp" alt="News 3 Thumbnail" />
+          <div class="news-content">
+            <h3>Thúc đẩy du lịch gắn với bảo tồn động vật hoang dã</h3>
+            <p class="news-date">🕒 23/04/2025</p>
+          </div>
+        </a>
+      </div>
+    </section>
+
+    <!-- Footer -->
+    <footer id="footer-section">
+      <div class="footer-container">
+        <div class="footer-col logo-col">
+          <h1>VIETNAM</h1>
+          <h3 style="color: var(--accent-yellow)">WILDLIFE</h3>
+          <p>Chung tay bảo tồn động vật quý hiếm</p>
+        </div>
+
+        <div class="footer-col link-col">
+          <h4>Liên kết</h4>
+          <ul>
+            <li><a href="#">Trang Chủ</a></li>
+            <li><a href="#map-section">Bản Đồ</a></li>
+            <li><a href="#identifier-section">Nhận Diện Loài</a></li>
+            <li><a href="#database-section">Cơ Sở Dữ Liệu</a></li>
+            <li><a href="#report-section">Báo Cáo</a></li>
+            <li><a href="#hotline-section">Tra Cứu</a></li>
+          </ul>
+        </div>
+        <div class="footer-col mission-col">
+          <h4>Theo dõi chúng tôi</h4>
+          <div class="social-icons">
+            <a href="#"><i class="fab fa-google"></i></a>
+            <a href="#"><i class="fab fa-facebook-f"></i></a>
+            <a href="#"><i class="fab fa-linkedin-in"></i></a>
+          </div>
+        </div>
+        <div class="footer-col contact-col">
+          <h4>Liên hệ chúng tôi</h4>
+          <p>Email: info@vku.udn.vn</p>
+          <p>Phone: 0365 667 768</p>
+          <p>Địa chỉ: Trần Đại Nghĩa, Ngũ Hành Sơn, Đà Nẵng</p>
+        </div>
+      </div>
+    </footer>
+
+    <!-- Scripts -->
+    <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+    <script src="https://cdn.jsdelivr.net/particles.js/2.0.0/particles.min.js"></script>
+    <script src="/js/animalWeb.js"></script>
+    <script src="/js/auth.js"></script>
+  </body>
+</html>

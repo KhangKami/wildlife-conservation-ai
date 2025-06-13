@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Chi Tiết Tin Tức - Vietnam Wildlife</title>
+    <link rel="stylesheet" href="/css/styles.css" />
+    <style>
+      nav {
+        position: fixed;
+        top: 0;
+        width: 100%;
+        z-index: 1000;
+        transition: background-color 0.3s ease;
+        background-color: var(--primary-green);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 1rem 2rem;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+      }
+
+      nav .logo {
+        display: flex;
+        flex-direction: column;
+        font-size: 1.5rem;
+        font-weight: bold;
+        color: var(--white);
+        text-decoration: none;
+        line-height: 1.2;
+      }
+
+      nav .logo span:first-child {
+        font-size: 1.5rem;
+      }
+
+      nav .logo span:last-child {
+        font-size: 1rem;
+        color: var(
+          --accent-yellow
+        ); /* Tinh chỉnh màu cho WILDLIFE để nổi bật */
+      }
+
+      nav .nav-links {
+        display: flex;
+        align-items: center;
+      }
+
+      nav .nav-links ul {
+        display: flex;
+        list-style: none;
+        margin: 0;
+        padding: 0;
+      }
+
+      nav .nav-links ul li {
+        margin-left: 1rem;
+      }
+
+      nav .nav-links ul li a {
+        color: var(--white);
+        text-decoration: none;
+        font-size: 1rem;
+        transition: color 0.3s;
+      }
+
+      nav .nav-links ul li a:hover {
+        color: var(--accent-yellow);
+      }
+
+      nav .menu-toggle {
+        display: none;
+        font-size: 1.5rem;
+        color: var(--white);
+        background: none;
+        border: none;
+        cursor: pointer;
+      }
+
+      nav .menu-toggle .bar {
+        display: block;
+        width: 25px;
+        height: 3px;
+        background-color: var(--white);
+        margin: 5px 0;
+        transition: all 0.3s ease;
+      }
+
+      /* Responsive */
+      @media (max-width: 768px) {
+        nav .nav-links {
+          display: none;
+          position: absolute;
+          top: 60px;
+          right: 2rem;
+          background-color: var(--primary-green);
+          padding: 1rem;
+          border-radius: 4px;
+          box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+          width: 200px; /* Đảm bảo chiều rộng phù hợp cho menu dọc */
+        }
+
+        nav .nav-links.active {
+          display: flex;
+          flex-direction: column;
+          align-items: flex-start; /* Căn trái các mục */
+        }
+
+        nav .nav-links ul {
+          flex-direction: column;
+          width: 100%;
+        }
+
+        nav .nav-links ul li {
+          margin: 0.5rem 0;
+          width: 100%; /* Mỗi mục chiếm toàn bộ chiều rộng */
+          text-align: left; /* Căn trái nội dung */
+        }
+
+        nav .nav-links ul li a {
+          display: block;
+          padding: 0.5rem 0; /* Thêm padding để dễ nhấn */
+        }
+
+        nav .menu-toggle {
+          display: block;
+        }
+
+        nav .menu-toggle.active .bar:nth-child(2) {
+          opacity: 0;
+        }
+
+        nav .menu-toggle.active .bar:nth-child(1) {
+          transform: rotate(45deg) translate(5px, 5px);
+        }
+
+        nav .menu-toggle.active .bar:nth-child(3) {
+          transform: rotate(-45deg) translate(5px, -5px);
+        }
+      }
+      /* tintuc */
+      #news-detail-section {
+        padding: 4rem 2rem;
+        max-width: 1000px;
+        margin: 0 auto;
+
+        border-radius: 12px;
+        box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15);
+        position: relative;
+      }
+
+      #news-detail-section::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 100px;
+        height: 4px;
+
+        border-radius: 2px;
+      }
+
+      #news-detail-section h2 {
+        font-size: 2.8rem;
+        color: var(--primary-green);
+        margin-bottom: 1rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        text-align: center;
+      }
+
+      .news-meta {
+        font-size: 1rem;
+        color: var(--earth-brown);
+        margin-bottom: 2rem;
+        font-style: italic;
+        text-align: center;
+      }
+
+      .news-image {
+        width: 100%;
+        height: 450px;
+        object-fit: cover;
+        border-radius: 12px;
+        margin-bottom: 2rem;
+        border: 3px solid var(--accent-yellow);
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+      }
+
+      .news-body {
+        font-size: 1.15rem;
+        color: var(--earth-brown);
+        line-height: 1.9;
+      }
+
+      .news-body p {
+        margin-bottom: 1.5rem;
+        text-align: justify;
+      }
+
+      .news-body strong {
+        color: var(--primary-green);
+        font-weight: 700;
+      }
+
+      .back-link {
+        display: inline-block;
+        margin-top: 2.5rem;
+        color: var(--primary-green);
+        text-decoration: none;
+        font-weight: bold;
+        font-size: 1.1rem;
+        padding: 0.5rem 1rem;
+        border: 2px solid var(--primary-green);
+        border-radius: 8px;
+        transition: all 0.3s ease;
+      }
+
+      .back-link:hover {
+        color: var(--accent-yellow);
+        border-color: var(--accent-yellow);
+        background: rgba(255, 208, 0, 0.1);
+      }
+
+      @media (max-width: 768px) {
+        #news-detail-section {
+          padding: 2rem 1rem;
+        }
+
+        #news-detail-section h2 {
+          font-size: 2rem;
+        }
+
+        .news-meta {
+          font-size: 0.9rem;
+        }
+
+        .news-image {
+          height: 300px;
+        }
+
+        .news-body {
+          font-size: 1rem;
+        }
+
+        .back-link {
+          font-size: 1rem;
+          padding: 0.4rem 0.8rem;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <nav>
+      <a href="/homePage" class="logo">
+        <span>VIETNAM</span>
+        <span>WILDLIFE</span>
+      </a>
+      <div class="nav-links">
+        <ul>
+          <li><a href="/homePage">Trang Chủ</a></li>
+          <li><a href="/homePage#map-section">Bản Đồ</a></li>
+          <li><a href="/homePage#identifier-section">Nhận Diện Loài</a></li>
+          <li><a href="/wildData">Cơ Sở Dữ Liệu</a></li>
+          <li><a href="/homePage#report-section">Báo Cáo</a></li>
+          <li><a href="/homePage#hotline-section">Tra Cứu</a></li>
+          <li><a href="/login">Đăng Nhập</a></li>
+        </ul>
+      </div>
+      <button class="menu-toggle">
+        <span class="bar"></span>
+        <span class="bar"></span>
+        <span class="bar"></span>
+      </button>
+    </nav>
+    <br />
+
+    <section id="news-detail-section">
+      <h2>Bảo vệ động vật hoang dã trước nguy cơ bị tàn sát</h2>
+      <p class="news-meta">14:22, 20/01/2025</p>
+      <img
+        src="/images/tinTuc1.jpg"
+        class="news-image"
+        alt="Wildlife Protection"
+      />
+      <div class="news-body">
+        <p>
+          <strong>Thú rừng vẫn bị tàn sát:</strong> Trong năm 2024, hệ thống dữ
+          liệu vi phạm về động vật hoang dã của Trung tâm Giáo dục Thiên nhiên
+          Quốc gia Việt Nam (ENV) đã ghi nhận 3.126 vụ với 9.889 vi phạm liên
+          quan đến hành vi săn bắt, buôn bán, vận chuyển, tàng trữ, nuôi nhốt,
+          quảng cáo động vật hoang dã trái phép trên cả nước. Đáng chú ý, số vụ
+          việc liên quan đến quảng cáo trên Internet chiếm đến 1.404 vụ việc.
+          Trong năm 2024, ENV đã ghi nhận 1,235 cá thể động vật hoang dã do cơ
+          quan chức năng tịch thu hoặc được người dân tự nguyện chuyển giao. Các
+          loài thường bắt gặp trong vi phạm chủ yếu là khỉ, rùa và các loài chim
+          hoang dã. Theo đó, TP. Hồ Chí Minh và Hà Nội là hai địa phương có số
+          vụ vi phạm do người dân thông báo về đường dây nóng 1800-1522 của ENV
+          nhiều nhất.
+        </p>
+
+        <p>
+          Trong vòng 10 năm, số vụ án hình sự về động vật hoang dã đã tăng hơn
+          350%, từ 57 vụ án ghi nhận trong năm 2014 lên 257 vụ án ghi nhận trong
+          năm 2023. Xu hướng gia tăng số vụ phát hiện và bắt giữ tội phạm về
+          động vật hoang dã gần đây đã phản ánh hiệu quả ngày càng cao trong
+          công tác xử lý tội phạm về động vật hoang dã của các cơ quan chức
+          năng. Mức án tù trung bình dành cho tội phạm về động vật hoang dã
+          trong giai đoạn từ khi Bộ Luật Hình sự có hiệu lực (2018-2023) là 3,52
+          năm.
+        </p>
+
+        <p>
+          Để xử lý hiệu quả các vi phạm liên quan đến động vật hoang dã, ENV
+          khuyến nghị các cơ quan chức năng, các cơ quan tiến hành tố tụng tiếp
+          tục nâng cao hiệu quả răn đe, phòng ngừa tội phạm về động vật hoang
+          dã, xóa bỏ triệt để các đường dây buôn bán động vật hoang dã, tăng
+          cường đấu tranh với vi phạm về động vật hoang dã trên Internet, nâng
+          cao ý thức của người dân và giảm thiểu nhu cầu tiêu thụ động vật hoang
+          dã thông qua các chiến dịch truyền thông, đưa thông điệp bảo vệ động
+          vật hoang dã lan tỏa rộng rãi đến công chúng.
+        </p>
+
+        <img
+          src="/images/tinTuc2.jpg"
+          class="news-image"
+          alt="Wildlife Protection"
+        />
+
+        <p>
+          <strong>Chung tay bảo vệ động vật hoang dã:</strong> Ông Phạm Thụy
+          Luân, Giám đốc Sở Nông nghiệp và Phát triển nông thôn tỉnh Bình Phước
+          cho biết, tỉnh Bình Phước có diện tích rừng tự nhiên là 55.977,26ha
+          với nguồn tài nguyên thiên nhiên và đa dạng sinh học cao. Trong đó,
+          nhiều loài động thực vật hoang dã nguy cấp, quý, hiếm đang được bảo vệ
+          tại Vườn Quốc gia Cát Tiên và Vườn Quốc gia Bù Gia Mập. Trong nhiều
+          năm qua, cùng với nhiệm vụ xây dựng và phát triển kinh tế - xã hội,
+          đảm bảo an ninh quốc phòng, Tỉnh ủy, UBND tỉnh Bình Phước luôn quan
+          tâm chỉ đạo sát sao đến các vấn đề môi trường, bảo vệ rừng, đa dạng
+          sinh học và các loài động vật hoang dã nhằm góp phần tích cực trong
+          cải thiện chất lượng và số lượng tài nguyên thiên nhiên; giảm nguy cơ
+          suy thoái tài nguyên môi trường và tuyệt chủng của nhiều loài động
+          thực vật hoang dã quý, hiếm.
+        </p>
+
+        <p>
+          Ông Phạm Thụy Luân, Giám đốc Sở Nông nghiệp và Phát triển nông thôn
+          tỉnh Bình Phước cho rằng, để công tác tuyên truyền, giáo dục, nâng cao
+          nhận thức cộng đồng về bảo vệ rừng và động vật hoang dã, cần nâng cao
+          ý thức, trách nhiệm của các cơ quan, tổ chức, cá nhân trong việc chấp
+          hành các quy định của pháp luật; tham gia phát hiện, tố giác, xử lý
+          nghiêm các trường hợp vi phạm về bảo vệ đa dạng sinh học, góp phần đảm
+          bảo an ninh trật tự, an sinh xã hội và phát triển kinh tế tỉnh Bình
+          Phước.
+        </p>
+
+        <p>
+          Theo ông Vương Đức Hòa, Giám đốc Ban Quản lý Vườn Quốc gia Bù Gia Mập,
+          để bảo vệ động vật hoang dã, ngành chức năng cần tập trung một số các
+          giải pháp và vấn đề trọng tâm. <strong>Thứ nhất</strong>, cần phải có
+          lực lượng tham gia bảo vệ đủ mạnh cả về chất lượng và số lượng; có các
+          cơ chế, chính sách để hỗ trợ các lực lượng này nhằm cải thiện cuộc
+          sống và môi trường làm việc để họ an tâm, cống hiến cho sự nghiệp bảo
+          vệ rừng nói chung và bảo vệ động vật hoang dã nói riêng.
+        </p>
+
+        <img
+          src="/images/tinTuc3.jpg"
+          class="news-image"
+          alt="Wildlife Protection"
+        />
+
+        <p>
+          <strong>Thứ hai</strong>, các đơn vị chủ rừng cần thực hiện công tác
+          bảo vệ rừng theo phương châm “Bảo vệ rừng tận gốc”. Xác định được
+          những khu vực nào có nguy cơ bị xâm hại cao thì tiến hành đóng chốt để
+          tuần tra, bảo vệ tại các khu vực đó. Vườn Quốc gia Bù Gia Mập đã thực
+          hiện phương châm này từ nhiều năm nay và đã cho kết quả tích cực. Cụ
+          thể, đơn vị đã thành lập 10 trạm kiểm lâm phân bổ đều trên diện tích
+          rừng của Vườn Quốc gia Bù Gia Mập. Ngoài ra, tại các khu vực có nhiều
+          loài lâm sản quý hiếm có nguy cơ bị xâm hại cao như tuyến giáp ranh
+          với tỉnh Đắk Nông và nước Campuchia, đơn vị đã bố trí thêm 12 chốt bảo
+          vệ rừng dọc theo các tuyến này, lực lượng tham gia có cả lực lượng
+          kiểm lâm và cộng đồng nhận khoán bảo vệ rừng.
+        </p>
+
+        <p>
+          <strong>Thứ ba</strong>, các đơn vị chủ rừng trên địa bàn và các đơn
+          vị giáp ranh cần phải phối hợp chặt chẽ, tạo điều kiện, thông tin trao
+          đổi, hỗ trợ lẫn nhau để cùng nhau hoàn thành tốt nhiệm vụ. Ngoài ra,
+          cần vận động người dân trong khu vực vùng đệm cùng tham gia vào công
+          tác bảo vệ rừng thông qua Chương trình chi trả dịch vụ môi trường
+          rừng, Chương trình phát triển lâm nghiệp bền vững.
+        </p>
+
+        <img
+          src="/images/tinTuc4.jpg"
+          class="news-image"
+          alt="Wildlife Protection"
+        />
+
+        <p>
+          Ông Nguyễn Văn Minh, Phó Giám đốc Vườn Quốc gia Cát Tiên thông tin
+          thêm, Vườn Quốc gia Cát Tiên có diện tích trên 71.000ha. Những năm
+          qua, tài nguyên rừng luôn được bảo vệ rất tốt, diện tích rừng không bị
+          xâm lấn, các hành vi khai thác rừng tự nhiên đã giảm tới mức tối đa,
+          nhiều loài thực vật, động vật quan trọng được quan tâm bảo vệ, nghiên
+          cứu đánh giá và phát triển. Năm 2024, lực lượng kiểm lâm Vườn Quốc gia
+          Cát Tiên đã tổ chức trên 62.000 lượt tuần tra trong rừng, ngăn chặn
+          nhiều vụ vi phạm tài nguyên rừng, tháo gỡ trên 2.000 sợi bẫy các loại.
+        </p>
+
+        <p>
+          Ông Nguyễn Văn Thái, Giám đốc Trung tâm Bảo tồn động vật hoang dã tại
+          Việt Nam cho biết, 50 năm qua, 75% quần thể động vật hoang dã ở trên
+          cạn trên thế giới đã biến mất khỏi trái đất. Chính vì thế, việc nâng
+          cao nhận thức, thúc đẩy cộng đồng cùng tham gia để cùng hành động “Nói
+          không với động vật hoang dã trái phép” là rất cần thiết. Để làm được
+          điều này, mọi người cần “nói không với các sản phẩm về động vật hoang
+          dã”, không ăn thịt động vật hoang dã. Bên cạnh đó, cần lên tiếng phản
+          đối những hành vi trái phép đang sử dụng động vật hoang dã. Cần tẩy
+          chay các nhà hàng, những đối tượng buôn bán động vật hoang dã. Từ đó,
+          thay đổi hành vi và suy nghĩ của họ. Và cuối cùng, khi mọi người phát
+          hiện được các hành vi vi phạm thì nên thông báo đến các cơ quan chức
+          năng để chấm dứt ngay việc sử dụng động vật hoang dã.
+        </p>
+
+        <a
+          href="https://baodantoc.vn/bao-ve-dong-vat-hoang-da-truoc-nguy-co-bi-tan-sat-1736944616495.htm"
+          target="_blank"
+          >Nguồn</a
+        >
+      </div>
+      <a href="/homePage#news-section" class="back-link"
+        >Quay lại danh sách tin tức</a
+      >
+    </section>
+
+    <script>
+      const menuToggle = document.querySelector(".menu-toggle");
+      const navLinks = document.querySelector(".nav-links");
+
+      menuToggle.addEventListener("click", () => {
+        menuToggle.classList.toggle("active");
+        navLinks.classList.toggle("active");
+      });
+    </script>
+  </body>
+</html>
