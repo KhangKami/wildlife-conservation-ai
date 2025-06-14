@@ -9,7 +9,7 @@ const connection = require("./config/database");
 
 const app = express();
 const port = process.env.PORT || 8888;
-const hostname = process.env.HOST_NAME;
+// const hostname = process.env.HOST_NAME;
 
 // Cấu hình lưu trữ file ảnh
 const storage = multer.diskStorage({
@@ -50,6 +50,6 @@ app.use((err, req, res, next) => {
   res.status(500).json({ error: "Something went wrong!" });
 });
 
-app.listen(port, hostname, () => {
+app.listen(port, () => {
   console.log(`Example app listening on port ${port}`);
 });
