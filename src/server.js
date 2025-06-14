@@ -1,4 +1,4 @@
-//import
+// src/server.js
 const express = require("express");
 const path = require("path");
 const multer = require("multer");
@@ -6,16 +6,17 @@ require("dotenv").config();
 const configViewEngine = require("./config/viewsEngine");
 const webRouters = require("./routes/web");
 const connection = require("./config/database");
+const http = require("http");
+const setupWebSocket = require("./websocket");
+const fs = require("fs");
 
 const app = express();
-const port = process.env.PORT || 8888;
-// const hostname = process.env.HOST_NAME;
+const port = process.env.PORT || 8081;
 
 // Cấu hình lưu trữ file ảnh
 const storage = multer.diskStorage({
   destination: (req, file, cb) => {
     const uploadPath = path.join(__dirname, "src", "public", "uploads");
-    // Kiểm tra và tạo thư mục uploads nếu chưa tồn tại
     if (!fs.existsSync(uploadPath)) {
       fs.mkdirSync(uploadPath, { recursive: true });
       console.log("Created uploads directory:", uploadPath);
@@ -31,13 +32,19 @@ const upload = multer({ storage });
 
 // Middleware
 app.use(express.json());
-app.use(express.urlencoded({ extended: true })); // Parse form data
+app.use(express.urlencoded({ extended: true }));
 
 // Template engine
 configViewEngine(app);
 
 // Khai báo route
 app.use("/", webRouters);
+
+// Tạo server HTTP
+const server = http.createServer(app);
+
+// Tích hợp WebSocket (không xuất broadcastNewPost nữa)
+setupWebSocket(server);
 
 // Xử lý lỗi 404
 app.use((req, res, next) => {
@@ -50,6 +57,7 @@ app.use((err, req, res, next) => {
   res.status(500).json({ error: "Something went wrong!" });
 });
 
-app.listen(port, () => {
+// Khởi động server
+server.listen(port, () => {
   console.log(`Example app listening on port ${port}`);
 });

@@ -1,3 +1,4 @@
+// src/routes/web.js
 const express = require("express");
 const router = express.Router();
 const {
@@ -23,15 +24,15 @@ const {
   rendertintuc2,
   rendertintuc3,
   uploadImage,
-  getUserPosts, // Hàm mới
-  deleteUserPost, // Hàm mới
+  getUserPosts,
+  deleteUserPost,
 } = require("../controller/homeController");
 const multer = require("multer");
 const path = require("path");
 
 const storage = multer.diskStorage({
   destination: (req, file, cb) => {
-    const uploadPath = path.join(__dirname, "..", "public", "uploads");
+    const uploadPath = path.join(__dirname, "..", "src", "public", "uploads");
     cb(null, uploadPath);
   },
   filename: (req, file, cb) => {
@@ -39,20 +40,7 @@ const storage = multer.diskStorage({
     cb(null, uniqueSuffix + "-" + file.originalname);
   },
 });
-const upload = multer({
-  storage,
-  fileFilter: (req, file, cb) => {
-    const filetypes = /jpeg|jpg|png|gif/;
-    const mimetype = filetypes.test(file.mimetype);
-    const extname = filetypes.test(
-      path.extname(file.originalname).toLowerCase()
-    );
-    if (mimetype && extname) {
-      return cb(null, true);
-    }
-    cb(new Error("Only image files are allowed!"));
-  },
-});
+const upload = multer({ storage });
 
 router.get("/", getHomePage);
 router.get("/homePage", renderHomePage);
@@ -72,8 +60,8 @@ router.get("/admin/approve-posts", renderApprovePosts);
 router.post("/api/posts/pending", getPendingPosts);
 router.post("/handle/approve-post", approvePost);
 router.post("/handle/delete-post", deletePost);
-router.get("/posts/user", getUserPosts); // Route mới
-router.post("/api/posts/delete", deleteUserPost); // Route mới
+router.get("/posts/user", getUserPosts);
+router.post("/api/posts/delete", deleteUserPost);
 router.get("/tintuc1", rendertintuc1);
 router.get("/tintuc2", rendertintuc2);
 router.get("/tintuc3", rendertintuc3);

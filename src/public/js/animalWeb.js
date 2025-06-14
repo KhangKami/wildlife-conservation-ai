@@ -180,15 +180,25 @@ async function fetchSpeciesData() {
     if (!response.ok) {
       throw new Error(`HTTP error! status: ${response.status}`);
     }
-    speciesData = await response.json();
-    // Chỉ gọi renderSpeciesGrid
-    renderSpeciesGrid();
+    const data = await response.json();
+    console.log("Raw API Response:", data); // Kiểm tra dữ liệu thô từ API
+    if (Array.isArray(data)) {
+      speciesData = data;
+      console.log("Processed Species Data:", speciesData); // Kiểm tra dữ liệu đã xử lý
+      renderSpeciesGrid(); // Gọi render sau khi lấy dữ liệu
+    } else {
+      throw new Error("Dữ liệu từ API không phải là mảng.");
+    }
   } catch (error) {
     console.error("Error fetching species data:", error);
-    document.getElementById("species-grid").innerHTML =
-      "<p>Không thể tải dữ liệu loài.</p>";
-    document.getElementById("species-description").textContent =
-      "Không thể tải dữ liệu loài.";
+    const grid = document.getElementById("species-grid");
+    if (grid) {
+      grid.innerHTML = `<p>Không thể tải dữ liệu loài: ${error.message}</p>`;
+    }
+    const description = document.getElementById("species-description");
+    if (description) {
+      description.textContent = "Không thể tải dữ liệu loài.";
+    }
   }
 }
 
@@ -504,7 +514,7 @@ const classNamesVN = {
 };
 
 // Cơ sở dữ liệu đa dạng sinh học
-function renderSpeciesGrid(searchTerm = "") {
+function renderSpeciesGrid(searchTerm = "", filterType = "all") {
   const grid = document.getElementById("species-grid");
   if (!grid) {
     console.error("Element #species-grid not found in DOM");
@@ -513,34 +523,54 @@ function renderSpeciesGrid(searchTerm = "") {
 
   grid.innerHTML = "";
 
-  if (!speciesData || speciesData.length === 0) {
+  if (!speciesData || !Array.isArray(speciesData) || speciesData.length === 0) {
     grid.innerHTML = "<p>Không có dữ liệu loài để hiển thị.</p>";
+    console.warn("Species data is invalid or empty:", speciesData);
     return;
   }
 
-  const filteredSpecies = speciesData.filter(
-    (species) =>
-      species.commonName.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      species.scientificName.toLowerCase().includes(searchTerm.toLowerCase())
-  );
+  const filteredSpecies = speciesData.filter((species) => {
+    if (!species || typeof species !== "object") return false;
+    const matchesType =
+      filterType === "all" ||
+      (species.type && species.type.toLowerCase() === filterType);
+    const matchesSearch =
+      !searchTerm ||
+      (species.commonName &&
+        species.commonName.toLowerCase().includes(searchTerm.toLowerCase())) ||
+      (species.scientificName &&
+        species.scientificName
+          .toLowerCase()
+          .includes(searchTerm.toLowerCase()));
+    return matchesType && matchesSearch;
+  });
 
   if (filteredSpecies.length === 0) {
     grid.innerHTML = "<p>Không tìm thấy loài nào khớp với tìm kiếm.</p>";
+    console.log(
+      "No species found with filterType:",
+      filterType,
+      "searchTerm:",
+      searchTerm
+    );
     return;
   }
 
+  // Giới hạn hiển thị 10 loài
   filteredSpecies.slice(0, 10).forEach((species, index) => {
     const card = document.createElement("div");
     card.className = "species-card";
     card.setAttribute("data-aos", "fade-up");
     card.setAttribute("data-aos-delay", (index * 100).toString());
     card.innerHTML = `
-      <img src="${species.image}" alt="${species.commonName}">
-      <h3>${species.commonName}</h3>
-      <p><strong>Tên Khoa Học:</strong> ${species.scientificName}</p>
-      <p><strong>Tập Tính:</strong> ${species.behavior}</p>
-      <p><strong>Sinh Cảnh:</strong> ${species.habitat}</p>
-      <p><strong>Vai Trò Sinh Thái:</strong> ${species.role}</p>
+      <img src="${species.image || "/images/default.png"}" alt="${
+      species.commonName
+    }">
+      <h3>${species.commonName || "Không có tên"}</h3>
+      <p><strong>Tên Khoa Học:</strong> ${species.scientificName || "N/A"}</p>
+      <p><strong>Tập Tính:</strong> ${species.behavior || "N/A"}</p>
+      <p><strong>Sinh Cảnh:</strong> ${species.habitat || "N/A"}</p>
+      <p><strong>Vai Trò Sinh Thái:</strong> ${species.role || "N/A"}</p>
     `;
     // Thêm sự kiện hover
     card.addEventListener("mouseenter", () => {
@@ -559,7 +589,32 @@ function renderSpeciesGrid(searchTerm = "") {
   updateCarousel();
 }
 
-// Cập nhật carousel cho species-grid
+// Gọi hàm fetch và gắn sự kiện khi trang được tải
+document.addEventListener("DOMContentLoaded", () => {
+  fetchSpeciesData();
+
+  // Thêm sự kiện cho bộ lọc (nếu có trong giao diện)
+  const filterTypeElement = document.getElementById("species-type"); // Thêm ID bộ lọc nếu có
+  if (filterTypeElement) {
+    filterTypeElement.addEventListener("change", (e) => {
+      renderSpeciesGrid(
+        document.getElementById("search-bar").value,
+        e.target.value
+      );
+    });
+  }
+
+  // Xử lý tìm kiếm
+  const searchBar = document.getElementById("search-bar");
+  if (searchBar) {
+    searchBar.addEventListener("input", function (e) {
+      const filterType = filterTypeElement ? filterTypeElement.value : "all";
+      renderSpeciesGrid(e.target.value, filterType);
+    });
+  }
+});
+
+// Giữ nguyên hàm updateCarousel
 function updateCarousel() {
   const grid = document.getElementById("species-grid");
   const card = document.querySelector(".species-card");
@@ -573,13 +628,11 @@ function updateCarousel() {
 
   const cardWidth = card.offsetWidth + 24; // 24 = gap hai bên
 
-  // Xóa interval cũ nếu có
   if (autoScroll) {
     clearInterval(autoScroll);
     autoScroll = null;
   }
 
-  // Tạo interval mới
   autoScroll = setInterval(() => {
     if (grid.scrollLeft + grid.clientWidth >= grid.scrollWidth) {
       grid.scrollTo({ left: 0, behavior: "smooth" });

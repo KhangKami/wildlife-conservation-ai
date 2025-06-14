@@ -36,18 +36,18 @@
         margin-bottom: 15px;
       }
       #left-panel .user-info img {
-        font-size: 55px; /* Kích thước biểu tượng tương đương 50px */
-        color: #2e7d32; /* Màu xanh lá cây */
-        background-color: white; /* Nền trắng */
-        border-radius: 50%; /* Hình tròn */
-        padding: 5px; /* Khoảng cách để viền không sát biểu tượng */
-        border: 2px solid #4caf50; /* Viền xanh lá cây sáng */
-        margin-bottom: 10px; /* Khoảng cách dưới */
-        display: inline-block; /* Đảm bảo viền bao quanh đúng */
-        width: 50px; /* Kích thước tổng thể */
-        height: 50px; /* Kích thước tổng thể */
-        line-height: 50px; /* Căn giữa biểu tượng */
-        text-align: center; /* Căn giữa biểu tượng */
+        font-size: 55px;
+        color: #2e7d32;
+        background-color: white;
+        border-radius: 50%;
+        padding: 5px;
+        border: 2px solid #4caf50;
+        margin-bottom: 10px;
+        display: inline-block;
+        width: 50px;
+        height: 50px;
+        line-height: 50px;
+        text-align: center;
       }
       #left-panel .user-info h3 {
         color: #2e7d32;
@@ -1046,7 +1046,8 @@
           });
         }
 
-        const socket = new WebSocket("ws://localhost:8081");
+        // WebSocket với URL động cho Render
+        const socket = new WebSocket(`wss://${window.location.host}`);
         socket.onopen = () => {
           console.log("WebSocket connected");
           socket.send(JSON.stringify({ type: "subscribe", channel: "posts" }));
