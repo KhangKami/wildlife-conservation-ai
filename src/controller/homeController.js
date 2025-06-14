@@ -5,7 +5,7 @@ const path = require("path");
 const axios = require("axios");
 const FormData = require("form-data");
 
-const wss = new WebSocket.Server({ port: 3001 });
+const wss = new WebSocket.Server({ port: 8081 });
 const clients = new Set();
 
 wss.on("connection", (ws) => {
