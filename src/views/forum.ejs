@@ -1046,7 +1046,7 @@
           });
         }
 
-        const socket = new WebSocket("ws://localhost:3001");
+        const socket = new WebSocket("ws://localhost:8081");
         socket.onopen = () => {
           console.log("WebSocket connected");
           socket.send(JSON.stringify({ type: "subscribe", channel: "posts" }));
