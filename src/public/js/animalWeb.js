@@ -256,8 +256,8 @@ mapObject.addEventListener("load", function () {
         document.getElementById("species-image").style.display = "block";
         document.getElementById("species-description").innerHTML = `
         <br>
-          <strong>Tên:</strong> ${species.commonName}<br>
-          <strong>Tên Khoa Học:</strong> ${species.scientificName}<br>
+          <strong>Tên:</strong> ${species.commonname}<br>
+          <strong>Tên Khoa Học:</strong> ${species.scientificname}<br>
           <strong>Tập tính:</strong> ${species.behavior}<br>
           <strong>Mô Tả:</strong> ${species.description}
         `;
@@ -566,8 +566,8 @@ function renderSpeciesGrid(searchTerm = "", filterType = "all") {
       <img src="${species.image || "/images/default.png"}" alt="${
       species.commonName
     }">
-      <h3>${species.commonName || "Không có tên"}</h3>
-      <p><strong>Tên Khoa Học:</strong> ${species.scientificName || "N/A"}</p>
+      <h3>${species.commonname || "Không có tên"}</h3>
+      <p><strong>Tên Khoa Học:</strong> ${species.scientificname || "N/A"}</p>
       <p><strong>Tập Tính:</strong> ${species.behavior || "N/A"}</p>
       <p><strong>Sinh Cảnh:</strong> ${species.habitat || "N/A"}</p>
       <p><strong>Vai Trò Sinh Thái:</strong> ${species.role || "N/A"}</p>

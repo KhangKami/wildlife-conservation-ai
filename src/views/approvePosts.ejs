@@ -328,55 +328,45 @@
 
         async function fetchPendingPosts() {
           try {
-            const userId = localStorage.getItem("userId");
             if (!userId) {
               errorMessage.textContent = "Vui lòng đăng nhập để xem bài đăng!";
               errorMessage.style.display = "block";
               return;
             }
-
             const response = await fetch("/api/posts/pending", {
               method: "POST",
               headers: { "Content-Type": "application/json" },
               body: JSON.stringify({ userId }),
             });
-
             const data = await response.json();
-
             if (response.ok && Array.isArray(data)) {
-              const posts = data;
               pendingPosts.innerHTML = "";
-
-              if (posts.length === 0) {
+              if (data.length === 0) {
                 pendingPosts.innerHTML =
                   '<p style="text-align: center; color: #666;">Không có bài đăng nào chờ duyệt.</p>';
                 return;
               }
-
-              for (const post of posts) {
+              data.forEach((post) => {
                 const postElement = document.createElement("div");
                 postElement.className = "post-card";
                 postElement.innerHTML = `
-                  <div class="post-header">
-                    <strong>${post.user_name || "Người dùng ẩn danh"}</strong>
-                    <span>${new Date(post.created_at).toLocaleString()}</span>
-                  </div>
-                  <div class="post-content">${post.content}</div>
-                  ${
-                    post.image
-                      ? `<img src="${post.image}" alt="Post image">`
-                      : ""
-                  }
-                  <div class="post-actions">
-                    <button class="approve-btn" data-post-id="${
-                      post.post_id
-                    }">Duyệt</button>
-                    <button class="delete-btn" data-post-id="${
-                      post.post_id
-                    }">Xóa</button>
-                  </div>
-                `;
-
+                <div class="post-header">
+                  <strong>${post.user_name || "Người dùng ẩn danh"}</strong>
+                  <span>${new Date(post.created_at).toLocaleString()}</span>
+                </div>
+                <div class="post-content">${post.content}</div>
+                ${
+                  post.image ? `<img src="${post.image}" alt="Post image">` : ""
+                }
+                <div class="post-actions">
+                  <button class="approve-btn" data-post-id="${
+                    post.post_id
+                  }">Duyệt</button>
+                  <button class="delete-btn" data-post-id="${
+                    post.post_id
+                  }">Xóa</button>
+                </div>
+              `;
                 const approveBtn = postElement.querySelector(".approve-btn");
                 const deleteBtn = postElement.querySelector(".delete-btn");
                 approveBtn.addEventListener("click", () =>
@@ -385,9 +375,8 @@
                 deleteBtn.addEventListener("click", () =>
                   deletePost(post.post_id, deleteBtn)
                 );
-
                 pendingPosts.appendChild(postElement);
-              }
+              });
             } else {
               errorMessage.textContent =
                 data.error || "Đã xảy ra lỗi khi tải bài đăng!";
@@ -401,16 +390,13 @@
         }
 
         async function approvePost(postId, button) {
-          const userId = localStorage.getItem("userId");
           if (!userId) {
             alert("Vui lòng đăng nhập để thực hiện thao tác!");
             return;
           }
-
           if (confirm("Bạn có chắc chắn muốn duyệt bài đăng này không?")) {
             button.disabled = true;
             button.textContent = "Đang duyệt...";
-
             try {
               const response = await fetch("/handle/approve-post", {
                 method: "POST",
@@ -418,28 +404,24 @@
                 body: JSON.stringify({ postId, userId }),
               });
               const data = await response.json();
-
               if (data.success) {
                 notification.textContent = "Duyệt bài thành công!";
                 notification.classList.add("active");
                 button.closest(".post-card").remove();
-
-                setTimeout(() => {
-                  notification.classList.remove("active");
-                }, 3000);
-
+                setTimeout(() => notification.classList.remove("active"), 3000);
                 if (!pendingPosts.hasChildNodes()) {
                   pendingPosts.innerHTML =
                     '<p style="text-align: center; color: #666;">Không có bài đăng nào chờ duyệt.</p>';
                 }
+                fetchPendingPosts();
               } else {
                 errorMessage.textContent =
                   data.error || "Đã xảy ra lỗi khi duyệt bài!";
                 errorMessage.style.display = "block";
               }
             } catch (error) {
-              console.error("Error approving post:", error);
-              errorMessage.textContent = "Đã xảy ra lỗi khi duyệt bài!";
+              console.error("Fetch error:", error);
+              errorMessage.textContent = `Đã xảy ra lỗi khi duyệt bài: ${error.message}`;
               errorMessage.style.display = "block";
             } finally {
               button.disabled = false;
@@ -449,16 +431,13 @@
         }
 
         async function deletePost(postId, button) {
-          const userId = localStorage.getItem("userId");
           if (!userId) {
             alert("Vui lòng đăng nhập để thực hiện thao tác!");
             return;
           }
-
           if (confirm("Bạn có chắc chắn muốn xóa bài đăng này không?")) {
             button.disabled = true;
             button.textContent = "Đang xóa...";
-
             try {
               const response = await fetch("/handle/delete-post", {
                 method: "POST",
@@ -466,16 +445,11 @@
                 body: JSON.stringify({ postId, userId }),
               });
               const data = await response.json();
-
               if (data.success) {
                 notification.textContent = "Xóa bài thành công!";
                 notification.classList.add("active");
                 button.closest(".post-card").remove();
-
-                setTimeout(() => {
-                  notification.classList.remove("active");
-                }, 3000);
-
+                setTimeout(() => notification.classList.remove("active"), 3000);
                 if (!pendingPosts.hasChildNodes()) {
                   pendingPosts.innerHTML =
                     '<p style="text-align: center; color: #666;">Không có bài đăng nào chờ duyệt.</p>';
@@ -499,6 +473,22 @@
         if (pendingPosts) {
           fetchPendingPosts();
         }
+
+        // Kết nối WebSocket và đăng ký channel
+        const ws = new WebSocket("ws://localhost:8081");
+        ws.onopen = () => {
+          console.log("WebSocket connected");
+          ws.send(JSON.stringify({ type: "subscribe", channel: "posts" })); // Đăng ký channel posts
+        };
+        ws.onmessage = (event) => {
+          const data = JSON.parse(event.data);
+          if (data.type === "new_post") {
+            console.log("Received new post notification");
+            fetchPendingPosts(); // Cập nhật danh sách
+          }
+        };
+        ws.onerror = (error) => console.error("WebSocket error:", error);
+        ws.onclose = () => console.log("WebSocket disconnected");
       });
     </script>
   </body>

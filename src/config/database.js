@@ -16,6 +16,7 @@ const connection = new Pool({
   max: 10, // Giới hạn số kết nối tối đa
   idleTimeoutMillis: 30000, // Thời gian chờ kết nối không hoạt động (30 giây)
   connectionTimeoutMillis: 2000, // Thời gian chờ khi kết nối (2 giây)
+  charset: "utf8",
 });
 
 // Kiểm tra lỗi kết nối (tùy chọn, có thể bỏ qua nếu không cần)

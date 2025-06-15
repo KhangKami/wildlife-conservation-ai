@@ -75,21 +75,32 @@ const renderLogin = (req, res) => {
 
 const loginUser = (req, res) => {
   const { username, password } = req.body;
+  console.log("Attempting login - Username:", username, "Password:", password);
   connection.query(
-    'SELECT id, name, role FROM "user" WHERE name = $1 AND password = crypt($2, password)',
-    [username, password],
+    'SELECT id, name, role, password FROM "user" WHERE name = $1',
+    [username],
     function (err, results) {
       if (err) {
         console.error("Error:", err);
         return res.status(500).json({ error: "Database query failed" });
       }
+      console.log("Database result:", results.rows);
       if (results.rows.length > 0) {
-        res.json({
-          success: true,
-          username: results.rows[0].name,
-          role: results.rows[0].role,
-          userId: results.rows[0].id,
-        });
+        const user = results.rows[0];
+        console.log("Stored password:", user.password);
+        if (user.password === password) {
+          res.json({
+            success: true,
+            username: user.name,
+            role: user.role,
+            userId: user.id,
+          });
+        } else {
+          res.status(401).json({
+            success: false,
+            message: "Tên đăng nhập hoặc mật khẩu không đúng!",
+          });
+        }
       } else {
         res.status(401).json({
           success: false,
@@ -117,7 +128,7 @@ const registerUser = (req, res) => {
         });
       }
       connection.query(
-        "INSERT INTO \"user\" (name, email, password, role) VALUES ($1, $2, crypt($3, gen_salt('bf')), 'user')",
+        "INSERT INTO \"user\" (name, email, password, role) VALUES ($1, $2, $3, 'user')",
         [username, email, password],
         function (err, results) {
           if (err) {
@@ -140,14 +151,31 @@ const createPost = (req, res) => {
   }
 
   connection.query(
-    "INSERT INTO posts (user_id, content, image, status) VALUES ($1, $2, $3, 'pending') RETURNING id",
-    [userId, content, image],
-    function (err, results) {
+    'SELECT id FROM "user" WHERE id = $1',
+    [userId],
+    (err, userResult) => {
       if (err) {
-        console.error("Error:", err);
+        console.error("Error checking user:", err);
         return res.status(500).json({ error: "Database query failed" });
       }
-      res.json({ success: true, postId: results.rows[0].id });
+      if (userResult.rows.length === 0) {
+        return res.status(400).json({ error: "Invalid user ID" });
+      }
+
+      connection.query(
+        "INSERT INTO posts (user_id, content, image, status) VALUES ($1, $2, $3, 'pending') RETURNING post_id",
+        [userId, content, image],
+        (err, results) => {
+          if (err) {
+            console.error("Error inserting post:", err);
+            return res
+              .status(500)
+              .json({ error: "Database query failed", details: err.message });
+          }
+          global.broadcastNewPost(); // Broadcast khi tạo bài mới
+          res.json({ success: true, postId: results.rows[0].post_id });
+        }
+      );
     }
   );
 };
@@ -158,7 +186,7 @@ const getAllPosts = (req, res) => {
      FROM posts p
      JOIN "user" u ON p.user_id = u.id
      WHERE p.status = 'approved'`,
-    function (err, results) {
+    (err, results) => {
       if (err) {
         console.error("Error:", err);
         return res.status(500).json({ error: "Database query failed" });
@@ -344,10 +372,11 @@ const approvePost = (req, res) => {
         [postId],
         (err) => {
           if (err) {
-            console.error("Error:", err);
+            console.error("Error updating post:", err);
             return res.status(500).json({ error: "Database query failed" });
           }
-          broadcastNewPost();
+          console.log("Calling broadcastNewPost");
+          global.broadcastNewPost(); // Sử dụng global
           res.json({ success: true });
         }
       );
@@ -431,7 +460,7 @@ const getUserPosts = (req, res) => {
      JOIN "user" u ON p.user_id = u.id
      WHERE p.user_id = $1`,
     [userId],
-    function (err, results) {
+    (err, results) => {
       if (err) {
         console.error("Error:", err);
         return res.status(500).json({ error: "Database query failed" });

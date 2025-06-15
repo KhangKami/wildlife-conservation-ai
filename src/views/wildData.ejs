@@ -593,7 +593,7 @@
             <img src="${species.image || "/images/default.png"}" alt="${
             species.commonName
           }" class="animal-image">
-            <h3>${species.commonName || "Không có tên"}</h3>
+            <h3>${species.commonname || "Không có tên"}</h3>
           `;
           container.appendChild(tile);
 
@@ -603,18 +603,18 @@
             document.getElementById("modal-image").src =
               species.image || "/images/default.png";
             document.getElementById("modal-image").alt =
-              species.commonName || "Hình ảnh loài";
+              species.commonname || "Hình ảnh loài";
             document.getElementById("modal-commonName").textContent =
-              species.commonName || "Không có tên";
+              species.commonname || "Không có tên";
             document.getElementById(
               "modal-scientificName"
             ).innerHTML = `<strong>Tên Khoa Học:</strong> ${
-              species.scientificName || "N/A"
+              species.scientificname || "N/A"
             }`;
             document.getElementById(
               "modal-iucnStatus"
             ).innerHTML = `<strong>Tình trạng:</strong> ${
-              species.iucnStatus || "N/A"
+              species.iucnstatus || "N/A"
             }`;
             document.getElementById(
               "modal-provinces"

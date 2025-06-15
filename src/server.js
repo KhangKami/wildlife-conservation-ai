@@ -1,4 +1,3 @@
-// src/server.js
 const express = require("express");
 const path = require("path");
 const multer = require("multer");
@@ -33,6 +32,7 @@ const upload = multer({ storage });
 // Middleware
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
+app.use(express.static(path.join(__dirname, "public"))); // Serve static files
 
 // Template engine
 configViewEngine(app);
@@ -40,11 +40,25 @@ configViewEngine(app);
 // Khai báo route
 app.use("/", webRouters);
 
+// Định nghĩa route cho approve-post và delete-post
+app.post("/handle/approve-post", (req, res, next) => {
+  require("./controller/homeController").approvePost(req, res, next); // Gọi trực tiếp
+});
+app.post("/handle/delete-post", (req, res, next) => {
+  require("./controller/homeController").deletePost(req, res, next); // Gọi trực tiếp
+});
+app.post("/api/posts/pending", (req, res, next) => {
+  require("./controller/homeController").getPendingPosts(req, res, next); // Gọi trực tiếp
+});
+
 // Tạo server HTTP
 const server = http.createServer(app);
 
-// Tích hợp WebSocket (không xuất broadcastNewPost nữa)
-setupWebSocket(server);
+// Tích hợp WebSocket và lấy broadcastNewPost
+const { broadcastNewPost } = setupWebSocket(server);
+
+// Xuất khẩu broadcastNewPost để homeController sử dụng (không cần import trực tiếp)
+global.broadcastNewPost = broadcastNewPost; // Sử dụng global để tránh circular dependency
 
 // Xử lý lỗi 404
 app.use((req, res, next) => {
