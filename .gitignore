@@ -3,3 +3,8 @@
 
 # Node modules
 node_modules/
+
+# Python / PyCharm
+.venv/
+.idea/
+__pycache__/

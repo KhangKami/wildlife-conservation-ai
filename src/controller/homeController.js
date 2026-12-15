@@ -8,12 +8,12 @@ const connection = require("../config/database");
 const { broadcastNewPost } = require("../server");
 
 const getHomePage = (req, res) => {
-  connection.query('SELECT * FROM "user";', function (err, results) {
+  connection.query('SELECT * FROM user;', function (err, results) {
     if (err) {
       console.error("Error:", err);
       return res.status(500).json({ error: "Database query failed" });
     }
-    let users = results.rows;
+    let users = results;
     console.log(">>result: ", users);
     res.send(JSON.stringify(users));
   });
@@ -32,23 +32,11 @@ const getSpeciesData = (req, res) => {
         .status(500)
         .json({ error: "Database query failed", details: err.message });
     }
-    console.log("Query Results:", results.rows);
-    const species = results.rows.map((item) => {
+    const species = results.map((item) => {
       let parsedProvinces = item.provinces;
       try {
-        if (
-          item.provinces &&
-          typeof item.provinces === "string" &&
-          item.provinces.trim().startsWith("{")
-        ) {
-          parsedProvinces = item.provinces
-            .replace(/'/g, '"')
-            .replace(/(\w+),/g, '"$1",')
-            .replace(/}$/, '["$&"]')
-            .replace(/{/g, "[")
-            .replace(/}/g, "]");
-          parsedProvinces = JSON.parse(parsedProvinces);
-        }
+        // provinces lưu dạng chuỗi JSON: ["Quảng Nam","Thừa Thiên Huế"]
+        if (item.provinces) parsedProvinces = JSON.parse(item.provinces);
       } catch (parseError) {
         console.error(
           "Parse Error:",
@@ -58,9 +46,15 @@ const getSpeciesData = (req, res) => {
         );
         parsedProvinces = item.provinces ? [item.provinces] : [];
       }
-      return { ...item, provinces: parsedProvinces };
+      // Frontend đọc cả camelCase lẫn chữ thường (di sản từ bản PostgreSQL)
+      return {
+        ...item,
+        commonname: item.commonName,
+        scientificname: item.scientificName,
+        iucnstatus: item.iucnStatus,
+        provinces: parsedProvinces,
+      };
     });
-    console.log("Processed Species:", species);
     res.json(species);
   });
 };
@@ -77,16 +71,16 @@ const loginUser = (req, res) => {
   const { username, password } = req.body;
   console.log("Attempting login - Username:", username, "Password:", password);
   connection.query(
-    'SELECT id, name, role, password FROM "user" WHERE name = $1',
+    'SELECT id, name, role, password FROM user WHERE name = ?',
     [username],
     function (err, results) {
       if (err) {
         console.error("Error:", err);
         return res.status(500).json({ error: "Database query failed" });
       }
-      console.log("Database result:", results.rows);
-      if (results.rows.length > 0) {
-        const user = results.rows[0];
+      console.log("Database result:", results);
+      if (results.length > 0) {
+        const user = results[0];
         console.log("Stored password:", user.password);
         if (user.password === password) {
           res.json({
@@ -114,21 +108,21 @@ const loginUser = (req, res) => {
 const registerUser = (req, res) => {
   const { username, email, password } = req.body;
   connection.query(
-    'SELECT * FROM "user" WHERE name = $1 OR email = $2',
+    'SELECT * FROM user WHERE name = ? OR email = ?',
     [username, email],
     function (err, results) {
       if (err) {
         console.error("Error:", err);
         return res.status(500).json({ error: "Database query failed" });
       }
-      if (results.rows.length > 0) {
+      if (results.length > 0) {
         return res.status(400).json({
           success: false,
           message: "Tên đăng nhập hoặc email đã tồn tại!",
         });
       }
       connection.query(
-        "INSERT INTO \"user\" (name, email, password, role) VALUES ($1, $2, $3, 'user')",
+        "INSERT INTO user (name, email, password, role) VALUES (?, ?, ?, 'user')",
         [username, email, password],
         function (err, results) {
           if (err) {
@@ -151,19 +145,19 @@ const createPost = (req, res) => {
   }
 
   connection.query(
-    'SELECT id FROM "user" WHERE id = $1',
+    'SELECT id FROM user WHERE id = ?',
     [userId],
     (err, userResult) => {
       if (err) {
         console.error("Error checking user:", err);
         return res.status(500).json({ error: "Database query failed" });
       }
-      if (userResult.rows.length === 0) {
+      if (userResult.length === 0) {
         return res.status(400).json({ error: "Invalid user ID" });
       }
 
       connection.query(
-        "INSERT INTO posts (user_id, content, image, status) VALUES ($1, $2, $3, 'pending') RETURNING post_id",
+        "INSERT INTO posts (user_id, content, image, status) VALUES (?, ?, ?, 'pending')",
         [userId, content, image],
         (err, results) => {
           if (err) {
@@ -173,7 +167,7 @@ const createPost = (req, res) => {
               .json({ error: "Database query failed", details: err.message });
           }
           global.broadcastNewPost(); // Broadcast khi tạo bài mới
-          res.json({ success: true, postId: results.rows[0].post_id });
+          res.json({ success: true, postId: results.insertId });
         }
       );
     }
@@ -184,14 +178,14 @@ const getAllPosts = (req, res) => {
   connection.query(
     `SELECT p.post_id, p.user_id, u.name AS user_name, p.content, p.image, p.created_at, p.status
      FROM posts p
-     JOIN "user" u ON p.user_id = u.id
+     JOIN user u ON p.user_id = u.id
      WHERE p.status = 'approved'`,
     (err, results) => {
       if (err) {
         console.error("Error:", err);
         return res.status(500).json({ error: "Database query failed" });
       }
-      res.json(results.rows);
+      res.json(results);
     }
   );
 };
@@ -201,26 +195,29 @@ const getPostInteractions = (req, res) => {
 
   connection.query(
     `SELECT 
-       (SELECT COUNT(*) FROM likes WHERE post_id = $1) AS count,
-       (SELECT json_agg(
-         json_build_object(
+       (SELECT COUNT(*) FROM likes WHERE post_id = ?) AS count,
+       (SELECT JSON_ARRAYAGG(
+         JSON_OBJECT(
            'comment_id', c.comment_id,
            'user_id', c.user_id,
            'user_name', u.name,
            'content', c.content,
            'created_at', c.created_at
          )
-       ) FROM comments c JOIN "user" u ON c.user_id = u.id WHERE c.post_id = $1) AS comments`,
-    [postId],
+       ) FROM comments c JOIN user u ON c.user_id = u.id WHERE c.post_id = ?) AS comments`,
+    [postId, postId],
     function (err, results) {
       if (err) {
         console.error("Error:", err);
         return res.status(500).json({ error: "Database query failed" });
       }
-      const commentsData = results.rows[0].comments;
-      let comments = commentsData || [];
+      const commentsData = results[0].comments;
+      const comments =
+        typeof commentsData === "string"
+          ? JSON.parse(commentsData)
+          : commentsData || [];
       res.json({
-        count: results.rows[0].count || 0,
+        count: results[0].count || 0,
         comments: comments,
       });
     }
@@ -236,14 +233,14 @@ const checkIfLiked = (req, res) => {
   }
 
   connection.query(
-    "SELECT * FROM likes WHERE post_id = $1 AND user_id = $2",
+    "SELECT * FROM likes WHERE post_id = ? AND user_id = ?",
     [postId, userId],
     (err, results) => {
       if (err) {
         console.error("Error:", err);
         return res.status(500).json({ error: "Database query failed" });
       }
-      res.json({ liked: results.rows.length > 0 });
+      res.json({ liked: results.length > 0 });
     }
   );
 };
@@ -256,16 +253,16 @@ const likePost = (req, res) => {
   }
 
   connection.query(
-    "SELECT * FROM likes WHERE post_id = $1 AND user_id = $2",
+    "SELECT * FROM likes WHERE post_id = ? AND user_id = ?",
     [postId, userId],
     (err, results) => {
       if (err) {
         console.error("Error:", err);
         return res.status(500).json({ error: "Database query failed" });
       }
-      if (results.rows.length > 0) {
+      if (results.length > 0) {
         connection.query(
-          "DELETE FROM likes WHERE post_id = $1 AND user_id = $2",
+          "DELETE FROM likes WHERE post_id = ? AND user_id = ?",
           [postId, userId],
           (err) => {
             if (err) {
@@ -277,7 +274,7 @@ const likePost = (req, res) => {
         );
       } else {
         connection.query(
-          "INSERT INTO likes (post_id, user_id) VALUES ($1, $2)",
+          "INSERT INTO likes (post_id, user_id) VALUES (?, ?)",
           [postId, userId],
           (err) => {
             if (err) {
@@ -302,7 +299,7 @@ const commentPost = (req, res) => {
   }
 
   connection.query(
-    "INSERT INTO comments (post_id, user_id, content) VALUES ($1, $2, $3)",
+    "INSERT INTO comments (post_id, user_id, content) VALUES (?, ?, ?)",
     [postId, userId, content],
     (err) => {
       if (err) {
@@ -325,13 +322,13 @@ const renderApprovePosts = (req, res) => {
 const getPendingPosts = (req, res) => {
   const { userId } = req.body;
   connection.query(
-    'SELECT role FROM "user" WHERE id = $1',
+    'SELECT role FROM user WHERE id = ?',
     [userId],
     (err, results) => {
       if (
         err ||
-        results.rows.length === 0 ||
-        results.rows[0].role !== "admin"
+        results.length === 0 ||
+        results[0].role !== "admin"
       ) {
         return res
           .status(403)
@@ -340,14 +337,14 @@ const getPendingPosts = (req, res) => {
       connection.query(
         `SELECT p.post_id, p.user_id, u.name AS user_name, p.content, p.image, p.created_at
          FROM posts p
-         JOIN "user" u ON p.user_id = u.id
+         JOIN user u ON p.user_id = u.id
          WHERE p.status = 'pending'`,
         (err, results) => {
           if (err) {
             console.error("Error:", err);
             return res.status(500).json({ error: "Database query failed" });
           }
-          res.json(results.rows);
+          res.json(results);
         }
       );
     }
@@ -357,18 +354,18 @@ const getPendingPosts = (req, res) => {
 const approvePost = (req, res) => {
   const { postId, userId } = req.body;
   connection.query(
-    'SELECT role FROM "user" WHERE id = $1',
+    'SELECT role FROM user WHERE id = ?',
     [userId],
     (err, results) => {
       if (
         err ||
-        results.rows.length === 0 ||
-        results.rows[0].role !== "admin"
+        results.length === 0 ||
+        results[0].role !== "admin"
       ) {
         return res.status(403).json({ error: "Only admins can approve posts" });
       }
       connection.query(
-        "UPDATE posts SET status = 'approved' WHERE post_id = $1",
+        "UPDATE posts SET status = 'approved' WHERE post_id = ?",
         [postId],
         (err) => {
           if (err) {
@@ -387,27 +384,27 @@ const approvePost = (req, res) => {
 const deletePost = (req, res) => {
   const { postId, userId } = req.body;
   connection.query(
-    'SELECT role FROM "user" WHERE id = $1',
+    'SELECT role FROM user WHERE id = ?',
     [userId],
     (err, results) => {
       if (
         err ||
-        results.rows.length === 0 ||
-        results.rows[0].role !== "admin"
+        results.length === 0 ||
+        results[0].role !== "admin"
       ) {
         return res.status(403).json({ error: "Only admins can delete posts" });
       }
       connection.query(
-        "SELECT image FROM posts WHERE post_id = $1",
+        "SELECT image FROM posts WHERE post_id = ?",
         [postId],
         (err, results) => {
           if (err) {
             console.error("Error:", err);
             return res.status(500).json({ error: "Database query failed" });
           }
-          const imagePath = results.rows[0]?.image;
+          const imagePath = results[0]?.image;
           connection.query(
-            "DELETE FROM posts WHERE post_id = $1",
+            "DELETE FROM posts WHERE post_id = ?",
             [postId],
             (err) => {
               if (err) {
@@ -457,15 +454,15 @@ const getUserPosts = (req, res) => {
   connection.query(
     `SELECT p.post_id, p.user_id, u.name AS user_name, p.content, p.image, p.created_at, p.status
      FROM posts p
-     JOIN "user" u ON p.user_id = u.id
-     WHERE p.user_id = $1`,
+     JOIN user u ON p.user_id = u.id
+     WHERE p.user_id = ?`,
     [userId],
     (err, results) => {
       if (err) {
         console.error("Error:", err);
         return res.status(500).json({ error: "Database query failed" });
       }
-      res.json(results.rows);
+      res.json(results);
     }
   );
 };
@@ -478,15 +475,15 @@ const deleteUserPost = (req, res) => {
   }
 
   connection.query(
-    "SELECT user_id, image FROM posts WHERE post_id = $1",
+    "SELECT user_id, image FROM posts WHERE post_id = ?",
     [postId],
     (err, postResults) => {
-      if (err || postResults.rows.length === 0) {
+      if (err || postResults.length === 0) {
         console.error("Error:", err);
         return res.status(404).json({ error: "Post not found" });
       }
 
-      const post = postResults.rows[0];
+      const post = postResults[0];
       if (post.user_id !== parseInt(userId)) {
         return res
           .status(403)
@@ -494,7 +491,7 @@ const deleteUserPost = (req, res) => {
       }
 
       connection.query(
-        "DELETE FROM posts WHERE post_id = $1",
+        "DELETE FROM posts WHERE post_id = ?",
         [postId],
         (err) => {
           if (err) {
