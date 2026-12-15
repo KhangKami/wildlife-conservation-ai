@@ -1,0 +1,16 @@
+services:
+  - type: web
+    name: wildlife-web
+    runtime: node
+    buildCommand: npm install
+    startCommand: npm start
+    envVars:
+      - key: AI_SERVICE_URL
+        value: https://wildlife-ai.onrender.com/detect
+
+  - type: web
+    name: wildlife-ai
+    runtime: python
+    rootDir: AI-ROBOTICS
+    buildCommand: pip install -r requirements.txt
+    startCommand: python app.py

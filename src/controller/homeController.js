@@ -525,8 +525,9 @@ const uploadImage = async (req, res) => {
       contentType: req.file.mimetype,
     });
 
+    const aiUrl = process.env.AI_SERVICE_URL || "http://localhost:5000/detect";
     const response = await axios.post(
-      "http://localhost:5000/detect",
+      aiUrl,
       formData,
       {
         headers: {
