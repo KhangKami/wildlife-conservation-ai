@@ -2,6 +2,12 @@
 const mysql = require("mysql2");
 require("dotenv").config();
 
+// Bật SSL khi kết nối TiDB Cloud (hoặc khi đặt DB_SSL=true).
+// Chạy local với MySQL Docker thì không bật.
+const useSSL =
+  process.env.DB_SSL === "true" ||
+  (process.env.DB_HOST || "").includes("tidbcloud.com");
+
 const connection = mysql.createPool({
   host: process.env.DB_HOST,
   port: process.env.DB_PORT,
@@ -11,6 +17,9 @@ const connection = mysql.createPool({
   charset: "utf8mb4",
   waitForConnections: true,
   connectionLimit: 10,
+  ssl: useSSL
+    ? { minVersion: "TLSv1.2", rejectUnauthorized: true }
+    : undefined,
 });
 
 connection.getConnection((err, conn) => {
