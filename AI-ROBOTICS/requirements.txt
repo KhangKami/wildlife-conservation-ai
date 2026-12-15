@@ -2,4 +2,3 @@ flask
 flask-cors
 ultralytics
 pillow
-gunicorn

@@ -1,11 +1,5 @@
-import gc
 import io
 import os
-
-# Giảm RAM: giới hạn số luồng và phân mảnh bộ nhớ (phải đặt TRƯỚC khi import torch)
-os.environ.setdefault("OMP_NUM_THREADS", "1")
-os.environ.setdefault("MKL_NUM_THREADS", "1")
-os.environ.setdefault("MALLOC_ARENA_MAX", "2")
 
 from flask import Flask, request, jsonify
 from flask_cors import CORS
@@ -13,14 +7,14 @@ from PIL import Image
 from ultralytics import YOLO
 
 app = Flask(__name__)
-CORS(app)
+CORS(app)  # cho phép web Node (port 3000) gọi sang
 
+# Đường dẫn model: để my_model.pt cùng thư mục với app.py
 MODEL_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "my_model.pt")
-MIN_CONF = 0.70
-WARN_CONF = 0.80
-MAX_SIDE = 1280   # ảnh lớn hơn sẽ được thu nhỏ trước khi nhận diện
+MIN_CONF = 0.70   # dưới mức này: loại hẳn (coi như không có loài quý hiếm)
+WARN_CONF = 0.80  # từ MIN_CONF đến WARN_CONF: trả kết quả nhưng kèm cảnh báo
 
-model = YOLO(MODEL_PATH)
+model = YOLO(MODEL_PATH)  # load 1 lần khi khởi động
 print("Các lớp của model:", model.names)
 
 
@@ -31,6 +25,7 @@ def health():
 
 @app.route("/detect", methods=["POST"])
 def detect():
+    # Node gửi file qua form-data với key = "image"
     if "image" not in request.files:
         return jsonify({"error": "No image uploaded"}), 400
 
@@ -39,33 +34,21 @@ def detect():
     except Exception:
         return jsonify({"error": "File ảnh không hợp lệ"}), 400
 
-    # Thu nhỏ ảnh lớn để tiết kiệm RAM, rồi nhân tỉ lệ để toạ độ vẫn theo ảnh gốc
-    orig_w, orig_h = img.size
-    scale = 1.0
-    if max(orig_w, orig_h) > MAX_SIDE:
-        scale = max(orig_w, orig_h) / MAX_SIDE
-        img = img.resize((round(orig_w / scale), round(orig_h / scale)))
+    results = model.predict(img, conf=MIN_CONF, verbose=False)
 
-    try:
-        results = model.predict(img, conf=MIN_CONF, verbose=False, device="cpu")
+    detections = []
+    for box in results[0].boxes:
+        x1, y1, x2, y2 = box.xyxy[0].tolist()  # toạ độ theo kích thước ảnh gốc
+        cls_id = int(box.cls[0])
+        detections.append({
+            "class": cls_id,                  # animalWeb.js dùng classes[classId]
+            "name": model.names[cls_id],
+            "confidence": float(box.conf[0]),
+            "uncertain": float(box.conf[0]) < WARN_CONF,
+            "box": [x1, y1, x2, y2],
+        })
 
-        detections = []
-        for box in results[0].boxes:
-            x1, y1, x2, y2 = [v * scale for v in box.xyxy[0].tolist()]
-            cls_id = int(box.cls[0])
-            conf = float(box.conf[0])
-            detections.append({
-                "class": cls_id,
-                "name": model.names[cls_id],
-                "confidence": conf,
-                "uncertain": conf < WARN_CONF,
-                "box": [x1, y1, x2, y2],
-            })
-    finally:
-        # Giải phóng bộ nhớ sau mỗi request
-        del img
-        gc.collect()
-
+    # Độ tin cậy cao nhất lên đầu
     detections.sort(key=lambda d: d["confidence"], reverse=True)
     warning = None
     if detections and detections[0]["uncertain"]:
